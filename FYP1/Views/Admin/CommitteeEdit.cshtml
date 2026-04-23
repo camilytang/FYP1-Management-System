@@ -1,0 +1,104 @@
+@model FYP1.ViewModels.CommitteeViewModel
+
+@{
+    ViewData["Title"] = "Edit Committee Member";
+}
+
+<!-- Breadcrumb -->
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Admin")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Committee", "Admin")" class="text-primary">Committee Members List</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Edit Committee Member</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl">
+        <div class="card mb-6">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Edit Committee Member</h5>
+            </div>
+            <div class="card-body">
+                <form asp-controller="AdminCommittee" asp-action="CommitteeEdit" asp-route-id="@Model.StaffId" method="post" id="formCommitteeEdit">
+                    <input type="hidden" asp-for="StaffId" />
+
+                    <!-- Lecturer Name (Read-Only) -->
+                    <div class="form-floating form-floating-outline mb-6">
+                        <input type="text" class="form-control" value="@Model.StaffName" disabled />
+                        <label>Lecturer Name</label>
+                    </div>
+
+                    <!-- Academic Program Dropdown -->
+                    <div class="form-floating form-floating-outline mb-6">
+                        <select name="AcadProgramId" class="form-select" asp-for="AcadProgramId">
+                            <option value="" disabled>--- Select Academic Program ---</option>
+                            @foreach (var program in ViewBag.Programs as List<FYP1.Models.AcadProgram>)
+                            {
+                                var isSelected = program.AcadProgramId == Model.AcadProgramId;
+                                <option value="@program.AcadProgramId" selected="@(isSelected ? "selected" : null)">
+                                    @program.AcadProgramName
+                                </option>
+                            }
+                        </select>
+                        <label for="AcadProgramId">Academic Program</label>
+                        <span asp-validation-for="AcadProgramId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Save and Reset buttons -->
+                    <div class="mt-6 d-flex justify-content-end">
+                        <button type="button" class="btn btn-outline-secondary me-3" onclick="confirmEditAction('reset')">Reset</button>
+                        <button type="button" class="btn btn-primary" onclick="confirmEditAction('save')">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="editConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Please Confirm</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="editConfirmModalBody">Are you sure?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="editConfirmSubmitBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script>
+        function confirmEditAction(actionType) {
+            let msg = actionType === "save"
+                ? "Are you sure you want to save changes?"
+                : "Are you sure you want to reset the form?";
+
+            document.getElementById("editConfirmModalBody").textContent = msg;
+
+            const confirmBtn = document.getElementById("editConfirmSubmitBtn");
+            confirmBtn.onclick = () => {
+                if (actionType === "reset") {
+                    document.getElementById("formCommitteeEdit").reset();
+                } else {
+                    document.getElementById("formCommitteeEdit").submit();
+                }
+
+                bootstrap.Modal.getInstance(document.getElementById('editConfirmModal')).hide();
+            };
+
+            new bootstrap.Modal(document.getElementById('editConfirmModal')).show();
+        }
+    </script>
+}

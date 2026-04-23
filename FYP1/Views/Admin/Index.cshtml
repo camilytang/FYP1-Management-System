@@ -1,0 +1,237 @@
+@model FYP1.ViewModels.AdminDashboardViewModel // Declare the ViewModel type
+@{
+    ViewData["Title"] = "Home";
+}
+
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/apex-charts/apex-charts.css" />
+    <style>
+        /* Reusing styles from Student Dashboard for consistency */
+        .card-container {
+            display: flex;
+            gap: 2rem; /* Space between the two cards */
+            justify-content: space-between;
+            flex-wrap: wrap; /* Allow wrapping on smaller screens */
+            margin-bottom: 2rem; /* Add space between rows of cards */
+        }
+
+        /* Each card should have the same height */
+        .card-custom {
+            flex: 1;
+            min-width: 45%; /* Adjust as needed for your layout */
+            height: 450px; /* Example height; adjust to fit content or make flexible */
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Custom header for consistent card title design */
+        .card-header-custom {
+            background-color: #f8f9fa; /* Light background */
+            border-bottom: 2px solid #ddd; /* Subtle bottom border */
+            font-weight: bold;
+            padding: 1.5rem; /* Standard padding */
+        }
+
+        .card-body-custom {
+            flex-grow: 1; /* Make the body section fill the remaining space */
+            padding: 1.5rem;
+            overflow-y: auto; /* Allows scrolling if content exceeds height */
+        }
+
+        /* For the overall System Metrics card which is full-width */
+        .card-full-width {
+            width: 100%;
+        }
+
+        /* Responsive adjustments for smaller screens */
+        @@media (max-width: 768px) {
+            .card-container {
+                flex-direction: column; /* Stack cards vertically on small screens */
+            }
+
+            .card-custom {
+                min-width: 100%; /* Full width on small screens */
+            }
+        }
+    </style>
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/apex-charts/apexcharts.js"></script>
+}
+
+@section PageScripts {
+    <script>
+        // Pass data from C# model to JavaScript globally or to a specific namespace
+        window.committeeData = @Html.Raw(Json.Serialize(Model.CommitteeCountsByProgram));
+        window.studentsByProgramData = @Html.Raw(Json.Serialize(Model.StudentsByProgram));
+        window.pendingUsers = @Html.Raw(Json.Serialize(Model.PendingUserAdmissions)); // Pass pending user data
+    </script>
+    <script src="~/js/dashboards-admin.js"></script> @* Custom script for admin charts/logic *@
+}
+
+
+@* ************** Content ************** *@
+
+<div class="col-xl-12 mb-4">
+    <div class="card h-100 card-full-width">
+        @* Added card-full-width for clarity *@
+        <div class="card-header card-header-custom d-flex flex-column align-items-start">
+            @* Applied custom header style *@
+            <div class="d-flex align-items-center justify-content-between w-100">
+                @* Added w-100 to occupy full width for alignment *@
+                <h5 class="card-title m-0 me-2">System Metrics</h5>
+            </div>
+            <p class="small mb-0"><span class="h6 mb-0 text-muted">Real-time data for all users and programs.</span></p> @* Added text-muted for subtitle style *@
+        </div>
+        <div class="card-body pt-lg-10">
+            <div class="row g-6">
+                <div class="col-md-3 col-6">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar">
+                            <div class="avatar-initial bg-primary rounded shadow-xs">
+                                <i class="ri-user-line ri-24px"></i>
+                            </div>
+                        </div>
+                        <div class="ms-3">
+                            <p class="mb-0">Active Students</p>
+                            <h5 class="mb-0">@Model.TotalActiveStudents</h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar">
+                            <div class="avatar-initial bg-success rounded shadow-xs">
+                                <i class="ri-group-line ri-24px"></i>
+                            </div>
+                        </div>
+                        <div class="ms-3">
+                            <p class="mb-0">Active Lecturers</p>
+                            <h5 class="mb-0">@Model.TotalActiveLecturers</h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar">
+                            <div class="avatar-initial bg-warning rounded shadow-xs">
+                                <i class="ri-book-open-line ri-24px"></i>
+                            </div>
+                        </div>
+                        <div class="ms-3">
+                            <p class="mb-0">Acad. Programs</p>
+                            <h5 class="mb-0">@Model.TotalAcademicPrograms</h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar">
+                            <div class="avatar-initial bg-info rounded shadow-xs">
+                                <i class="ri-user-add-line ri-24px"></i>
+                            </div>
+                        </div>
+                        <div class="ms-3">
+                            <p class="mb-0">Pending Approvals</p>
+                            <h5 class="mb-0">@Model.TotalPendingUserApprovals</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4 card-container">
+    @* Changed to card-container to apply flexbox styles *@
+    <div class="col-xl-6 col-md-6 card-custom">
+        @* Added card-custom to apply height and shadow *@
+        <div class="card h-100">
+            @* Retain h-100 for internal sizing if needed, but card-custom drives main sizing *@
+            <div class="card-header card-header-custom">
+                @* Applied custom header style *@
+                <h5 class="card-title m-0 me-2">Committee Members by Academic Program</h5> @* Used card-title and m-0 me-2 for consistent heading style *@
+            </div>
+            <div class="card-body pt-lg-2 card-body-custom">
+                @* Added card-body-custom *@
+                <div id="committeeMembersChart"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6 col-md-6 card-custom">
+        @* Added card-custom *@
+        <div class="card h-100">
+            <div class="card-header card-header-custom">
+                @* Applied custom header style *@
+                <h5 class="card-title m-0 me-2">Students by Academic Program</h5> @* Used card-title and m-0 me-2 for consistent heading style *@
+            </div>
+            <div class="card-body pt-lg-2 card-body-custom">
+                @* Added card-body-custom *@
+                <div id="studentsByProgramChart"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="col-xl-12 mb-4">
+    <div class="card h-100 card-full-width">
+        @* Added card-full-width *@
+        <div class="card-header card-header-custom d-flex flex-column align-items-start">
+            @* Applied custom header style *@
+            <h5 class="card-title m-0 me-2">Users Pending Admission</h5> @* Used card-title and m-0 me-2 for consistent heading style *@
+            <small class="text-muted">Showing all pending user admissions awaiting approval</small>
+        </div>
+        <div class="card-body card-body-custom">
+            @* Added card-body-custom *@
+            <div class="table-responsive text-nowrap">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID No.</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Tel No.</th>
+                            <th>Role</th>
+                        </tr>
+                    </thead>
+                    <tbody class="table-border-bottom-0">
+                        @if (!Model.PendingUserAdmissions.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    <i class="ri-error-warning-line me-2"></i>
+                                    No new user admissions pending.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var user in Model.PendingUserAdmissions)
+                            {
+                                string badgeClass = user.RoleType switch
+                                {
+                                    FYP1.Models.Enums.RoleType.Student => "bg-label-info",
+                                    FYP1.Models.Enums.RoleType.Lecturer => "bg-label-primary",
+                                    FYP1.Models.Enums.RoleType.Admin => "bg-label-warning",
+                                    _ => "bg-label-dark"
+                                };
+
+                                <tr>
+                                    <td>@user.IdNumber</td>
+                                    <td>@user.Name</td>
+                                    <td>@user.Email</td>
+                                    <td>@user.TelNo</td>
+                                    <td><span class="badge rounded-pill @badgeClass">@user.RoleType</span></td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

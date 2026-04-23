@@ -1,0 +1,201 @@
+@model FYP1.ViewModels.StudentAddViewModel
+
+@{
+    ViewData["Title"] = "Add a Student";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    TempData.Remove("SuccessMessage");
+}
+
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Lecturer")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("StudentManagement", "Committee")" class="text-primary">Student Management List</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Add Student</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Add a Student</h5>
+            </div>
+            <div class="card-body">
+                <form id="addStudentForm" asp-action="StudentAdd" method="post" novalidate>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-floating mb-4">
+                                <input asp-for="Name" class="form-control" placeholder="Full Name" />
+                                <label asp-for="Name"></label>
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating mb-4">
+                                <input asp-for="Email" class="form-control" placeholder="UTM Email" />
+                                <label asp-for="Email"></label>
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating mb-4">
+                                <input asp-for="IcNo" class="form-control" placeholder="IC Number" />
+                                <label asp-for="IcNo"></label>
+                                <span asp-validation-for="IcNo" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating mb-4">
+                                <input asp-for="TelNo" class="form-control" placeholder="Tel No." />
+                                <label asp-for="TelNo"></label>
+                                <span asp-validation-for="TelNo" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating mb-4">
+                                <input asp-for="MatricsNo" class="form-control" placeholder="Matric No" />
+                                <label asp-for="MatricsNo"></label>
+                                <span asp-validation-for="MatricsNo" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating mb-4">
+                                <select asp-for="CourseId" class="form-control"
+                                        asp-items="@(new SelectList(Model.Courses, "AcadProgramId", "AcadProgramName"))">
+                                    <option value="" disabled selected>--- Select Course ---</option>
+                                </select>
+                                <label asp-for="CourseId"></label>
+                                <span asp-validation-for="CourseId" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating mb-4">
+                                <input asp-for="CurrentYear" type="number" min="1" max="6" class="form-control" placeholder="Current Year" />
+                                <label asp-for="CurrentYear"></label>
+                                <span asp-validation-for="CurrentYear" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating mb-4">
+                                <input asp-for="CurrentSemester" type="number" min="1" max="2" class="form-control" placeholder="Current Semester" />
+                                <label asp-for="CurrentSemester"></label>
+                                <span asp-validation-for="CurrentSemester" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-4 form-password-toggle">
+                                <div class="input-group input-group-merge">
+                                    <div class="form-floating flex-grow-1">
+                                        <input asp-for="Password" class="form-control" placeholder="••••••••••••" />
+                                        <label asp-for="Password"></label>
+                                        <span asp-validation-for="Password" class="text-danger"></span>
+                                    </div>
+                                    <span class="input-group-text cursor-pointer"><i class="ri-eye-off-line ri-20px"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-4 form-password-toggle">
+                                <div class="input-group input-group-merge">
+                                    <div class="form-floating flex-grow-1">
+                                        <input asp-for="ConfirmPassword" class="form-control" placeholder="••••••••••••" />
+                                        <label asp-for="ConfirmPassword"></label>
+                                        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                                    </div>
+                                    <span class="input-group-text cursor-pointer"><i class="ri-eye-off-line ri-20px"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <input type="hidden" name="action" id="studentAddAction" value="" />
+
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" onclick="confirmAction('save_add_another')">Save & Add Another</button>
+                        <div>
+                            <button type="button" class="btn btn-outline-secondary me-2" onclick="confirmAction('reset')">Reset</button>
+                            <button type="button" class="btn btn-primary" onclick="confirmAction('save')">Save & Finish</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Please Confirm</h5> <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="confirmModalBody">Are you sure?</div> <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmSubmitBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script>
+        function confirmAction(actionType) {
+            let msg = ""; // Use let for scope
+            switch (actionType) {
+                case "save":
+                    msg = "Are you sure you want to save and finish?";
+                    break;
+                case "save_add_another":
+                    msg = "Are you sure you want to save and add another student?";
+                    break;
+                case "reset":
+                    msg = "Are you sure you want to reset the form?";
+                    break;
+            }
+
+            document.getElementById("confirmModalBody").textContent = msg;
+
+            const confirmBtn = document.getElementById("confirmSubmitBtn"); // Use const for elements
+            confirmBtn.onclick = () => { // Use arrow function for consistent `this` context if needed later
+                if (actionType === "reset") {
+                    document.getElementById("addStudentForm").reset(); // Correct form ID
+                } else {
+                    document.getElementById("studentAddAction").value = actionType; // Correct hidden input ID
+                    document.getElementById("addStudentForm").submit(); // Correct form ID
+                }
+
+                // Get instance and hide modal
+                bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+            };
+
+            // Show the modal
+            new bootstrap.Modal(document.getElementById('confirmModal')).show();
+        }
+
+        // Auto close success alerts after 5 seconds
+        window.setTimeout(function () {
+            var alert = document.querySelector('.alert-success');
+            if (alert) {
+                var bsAlert = bootstrap.Alert.getInstance(alert) || new bootstrap.Alert(alert);
+                bsAlert.close();
+            }
+        }, 5000);
+    </script>
+}

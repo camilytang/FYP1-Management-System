@@ -1,0 +1,313 @@
+@model FYP1.ViewModels.ProposalAddViewModel
+
+@{
+    ViewData["Title"] = "Add Proposal";
+}
+
+<!-- Breadcrumb -->
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Student")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Proposal", "Student")" class="text-primary">Proposal</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Add Proposal</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Add New Proposal</h5>
+    </div>
+
+    <!-- Instruction Notice -->
+    <div class="card-body border-bottom">
+        <div class="alert alert-info mb-0">
+            <h6 class="alert-heading"><i class="bi bi-info-circle me-1"></i> Please choose only one submission method:</h6>
+            <ul class="mb-1">
+                <li><strong>Fill Online:</strong> Complete the digital form.</li>
+                <li><strong>Upload File:</strong> Submit a prepared document (PDF or DOCX).</li>
+            </ul>
+            <div><span class="text-danger fw-bold"><i class="bi bi-exclamation-triangle me-1"></i>Do not use both methods.</span></div>
+        </div>
+    </div>
+
+
+    <!-- Tabs Header -->
+    <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs" id="proposalTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="form-tab" data-bs-toggle="tab" data-bs-target="#fillForm"
+                        type="button" role="tab">
+                    Fill Online
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="upload-tab" data-bs-toggle="tab" data-bs-target="#uploadForm"
+                        type="button" role="tab">
+                    Upload File
+                </button>
+            </li>
+        </ul>
+    </div>
+
+<!-- Tabs Content -->
+<div class="tab-content" id="proposalTabContent">
+    <!-- Fill Online Form -->
+    <div class="tab-pane fade show active" id="fillForm" role="tabpanel">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Fill Proposal Details</h5>
+            </div>
+            <div class="card-body">
+                <form asp-controller="Student" asp-action="ProposalAdd" method="post" id="formAuthentication" novalidate>
+                    <div class="row">
+                        <!-- Title, Domain and Idea -->
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline mb-5">
+                                <input asp-for="ProposalTitle" class="form-control" placeholder="Proposal Title" />
+                                <label asp-for="ProposalTitle"></label>
+                                <span asp-validation-for="ProposalTitle" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <!-- Domain Dropdown -->
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline mb-5">
+                                <select asp-for="DomainId" class="form-control">
+                                    <option value="" disabled selected>--- Select Domain ---</option>
+                                    @foreach (var domain in Model.Domains)
+                                    {
+                                        <option value="@domain.DomainId">@domain.DomainName</option>
+                                    }
+                                </select>
+                                <label asp-for="DomainId"></label>
+                                <span asp-validation-for="DomainId" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating form-floating-outline mb-5">
+                                    <select asp-for="ProposalIdea" class="form-control" asp-items="Model.ProposalIdeaOptions">
+                                        <option value="" disabled selected>--- Select Idea ---</option>  <!-- Default option -->
+                                    </select>
+                                    <label asp-for="ProposalIdea"></label>
+                                    <span asp-validation-for="ProposalIdea" class="text-danger"></span>
+                                </div>
+                            </div>
+                        <!-- Problem Background and Objectives -->
+                            <div class="col-md-6">
+                                <div class="form-floating form-floating-outline mb-5">
+                                    <textarea asp-for="ProposalProbBg" class="form-control" placeholder="Problem Background" rows="4"></textarea>
+                                    <label asp-for="ProposalProbBg"></label>
+                                    <span asp-validation-for="ProposalProbBg" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating form-floating-outline mb-5">
+                                    <textarea asp-for="ProposalObjectives" class="form-control" placeholder="Objectives" rows="4"></textarea>
+                                    <label asp-for="ProposalObjectives"></label>
+                                    <span asp-validation-for="ProposalObjectives" class="text-danger"></span>
+                                </div>
+                            </div>
+
+
+                        <!-- Scopes, Software, Hardware -->
+                            <div class="col-md-6">
+                                <div class="form-floating form-floating-outline mb-5">
+                                    <textarea asp-for="ProposalScopes" class="form-control" placeholder="Scopes" rows="4"></textarea>
+                                    <label asp-for="ProposalScopes"></label>
+                                    <span asp-validation-for="ProposalScopes" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline mb-5">
+                                <input asp-for="ProposalSoftware" class="form-control" placeholder="Software" />
+                                <label asp-for="ProposalSoftware"></label>
+                                <span asp-validation-for="ProposalSoftware" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Hardware, Technology -->
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline mb-5">
+                                <input asp-for="ProposalHardware" class="form-control" placeholder="Hardware" />
+                                <label asp-for="ProposalHardware"></label>
+                                <span asp-validation-for="ProposalHardware" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline mb-5">
+                                <input asp-for="ProposalTechnology" class="form-control" placeholder="Technology" />
+                                <label asp-for="ProposalTechnology"></label>
+                                <span asp-validation-for="ProposalTechnology" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Network and Security -->
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline mb-5">
+                                <input asp-for="ProposalNetwork" class="form-control" placeholder="Network" />
+                                <label asp-for="ProposalNetwork"></label>
+                                <span asp-validation-for="ProposalNetwork" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline mb-5">
+                                <input asp-for="ProposalSecurity" class="form-control" placeholder="Security" />
+                                <label asp-for="ProposalSecurity"></label>
+                                <span asp-validation-for="ProposalSecurity" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Project Area -->
+                        <div class="col-md-6">
+                            <div class="form-floating form-floating-outline mb-5">
+                                <input asp-for="ProposalProjArea" class="form-control" placeholder="Project Area" />
+                                <label asp-for="ProposalProjArea"></label>
+                                <span asp-validation-for="ProposalProjArea" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                        <input type="hidden" name="action" id="fillFormAction" value="" />
+
+                        <div class="mt-4 d-flex justify-content-end">
+                            <button type="button" class="btn btn-outline-secondary me-3" onclick="confirmProposalAction('reset')">Reset</button>
+                            <button type="button" class="btn btn-primary" onclick="confirmProposalAction('save')">Save</button>
+                        </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload File Form -->
+    <div class="tab-pane fade" id="uploadForm" role="tabpanel">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Upload Proposal File</h5>
+                    <a href="~/files/static/proposal-form.pdf" class="btn btn-primary" target="_blank">
+                        <i class="bx bx-download me-1"></i> Download Proposal Form
+                    </a>
+            </div>
+            <div class="card-body">
+                    <form asp-controller="Student" asp-action="ProposalUpload" method="post" enctype="multipart/form-data" id="uploadProposalForm">
+                        <div class="row mb-4">
+                            <!-- Title Input -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input class="form-control" name="ProposalTitle" placeholder="Proposal Title" required />
+                                    <label for="ProposalTitle">Proposal Title</label>
+                                </div>
+                            </div>
+
+                            <!-- Domain Dropdown -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-control" name="DomainId" required>
+                                        <option disabled selected>--- Select Domain ---</option>
+                                        @foreach (var domain in Model.Domains)
+                                        {
+                                            <option value="@domain.DomainId">@domain.DomainName</option>
+                                        }
+                                    </select>
+                                    <label for="DomainId">Project Domain</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- File Upload -->
+                        <div class="mb-3">
+                            <label for="proposalFile" class="form-label">Select Proposal File (.pdf or .docx)</label>
+                            <input type="file" class="form-control" name="proposalFile" id="proposalFile" required />
+                        </div>
+
+                        <input type="hidden" name="action" id="uploadFormAction" value="" />
+
+                        <div class="mt-4 d-flex justify-content-end">
+                            <button type="button" class="btn btn-outline-secondary me-3" onclick="confirmUploadAction('reset')">Reset</button>
+                            <button type="button" class="btn btn-primary" onclick="confirmUploadAction('upload')">Save</button>
+                        </div>
+                    </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Please Confirm</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="confirmModalBody">Are you sure?</div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="confirmSubmitBtn">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section PageScripts {
+        @await Html.PartialAsync("_ValidationScriptsPartial")
+        <script>
+            function confirmProposalAction(actionType) {
+                const msg = actionType === 'save'
+                    ? "Are you sure you want to save the proposal form?"
+                    : "Are you sure you want to reset the form?";
+
+                document.getElementById("confirmModalBody").textContent = msg;
+
+                const confirmBtn = document.getElementById("confirmSubmitBtn");
+                confirmBtn.onclick = function () {
+                    const form = document.getElementById("formAuthentication");
+                    if (actionType === 'reset') {
+                        form.reset();
+                    } else {
+                        document.getElementById("fillFormAction").value = actionType;
+                        form.submit();
+                    }
+
+                    bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+                };
+
+                new bootstrap.Modal(document.getElementById('confirmModal')).show();
+            }
+
+            function confirmUploadAction(actionType) {
+                        const msg = actionType === 'upload'
+                            ? "Are you sure you want to upload this file?"
+                            : "Are you sure you want to reset the form?";
+
+                        document.getElementById("confirmModalBody").textContent = msg;
+
+                        const confirmBtn = document.getElementById("confirmSubmitBtn");
+                        confirmBtn.onclick = function () {
+                            const form = document.getElementById("uploadProposalForm"); // Use the new ID
+                            if (actionType === 'reset') {
+                                form.reset();
+                                // Manually clear the file input for better consistency across browsers
+                                const fileInput = document.getElementById('proposalFile');
+                                if (fileInput) {
+                                    fileInput.value = ''; // Clears the selected file
+                                }
+                            } else {
+                                document.getElementById("uploadFormAction").value = actionType;
+                                form.submit();
+                            }
+
+                            bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+                        };
+
+                        new bootstrap.Modal(document.getElementById('confirmModal')).show();
+                    }
+        </script>
+        </script>
+    }

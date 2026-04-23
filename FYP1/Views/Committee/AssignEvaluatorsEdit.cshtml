@@ -1,0 +1,145 @@
+@model FYP1.ViewModels.AssignEvaluatorsViewModel
+@using FYP1.Models.Enums
+
+@{
+    ViewData["Title"] = "Assign Evaluators";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Assign Evaluators</h5>
+    </div>
+    <div class="card-body">
+        <!-- Student + Proposal Summary -->
+        <table class="table table-bordered mb-4">
+            <tr><th>Student</th><td>@Model.StudentName</td></tr>
+            <tr><th>Matrics No</th><td>@Model.StudentMatricsNo</td></tr>
+            <tr><th>Supervisor</th><td>@Model.SupervisorName</td></tr>
+            <tr><th>Proposal Title</th><td>@Model.ProposalTitle</td></tr>
+            <tr><th>Domain</th><td>@Model.DomainName</td></tr>
+        </table>
+
+        @{
+            // Use evaluator status instead of comments for lock logic
+            var evaluator1Locked = Model.Evaluator1Status != null && Model.Evaluator1Status != ProposalStatus.Pending;
+            var evaluator2Locked = Model.Evaluator2Status != null && Model.Evaluator2Status != ProposalStatus.Pending;
+            var allDisabled = evaluator1Locked && evaluator2Locked;
+
+            var evaluator1Class = evaluator1Locked ? "form-select bg-light text-muted" : "form-select";
+            var evaluator2Class = evaluator2Locked ? "form-select bg-light text-muted" : "form-select";
+        }
+
+        <form id="assignEvaluatorsForm"
+              asp-controller="Committee"
+              asp-action="AssignEvaluatorsPost"
+              asp-route-id="@Model.ProposalId"
+              method="post">
+
+            <input type="hidden" asp-for="ProposalId" />
+
+            <!-- Evaluator 1 Dropdown -->
+            <div class="mb-3">
+                <label asp-for="Evaluator1Id" class="form-label">Evaluator 1</label>
+                <select asp-for="Evaluator1Id"
+                        asp-items="Model.AvailableEvaluators"
+                        class="@evaluator1Class"
+                        required
+                        disabled="@(evaluator1Locked ? "disabled" : null)">
+                    <option value="" disabled selected>--- Select Evaluator ---</option>
+                </select>
+                <span asp-validation-for="Evaluator1Id" class="text-danger"></span>
+            </div>
+
+            <!-- Evaluator 2 Dropdown -->
+            <div class="mb-3">
+                <label asp-for="Evaluator2Id" class="form-label">Evaluator 2</label>
+                <select asp-for="Evaluator2Id"
+                        asp-items="Model.AvailableEvaluators"
+                        class="@evaluator2Class"
+                        required
+                        disabled="@(evaluator2Locked ? "disabled" : null)">
+                    <option value="" disabled selected>--- Select Evaluator ---</option>
+                </select>
+                <span asp-validation-for="Evaluator2Id" class="text-danger"></span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex justify-content-end mt-4">
+                <button type="button"
+                        class="btn btn-outline-secondary me-3"
+                        onclick="confirmAction('reset')"
+                        @(allDisabled ? "disabled" : null)>
+                    Reset
+                </button>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        onclick="confirmAction('assign')"
+                        @(allDisabled ? "disabled" : null)>
+                    Save
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Please Confirm</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="confirmModalBody">Are you sure?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmSubmitBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script>
+        // Function to show confirmation modal with different messages based on action type
+        function confirmAction(actionType) {
+            let msg = "";
+            switch (actionType) {
+                case "assign":
+                    msg = "Are you sure you want to assign these evaluators to the student proposal?";
+                    break;
+                case "reset":
+                    msg = "Are you sure you want to reset the form?";
+                    break;
+            }
+
+            document.getElementById("confirmModalBody").textContent = msg;
+
+            const confirmBtn = document.getElementById("confirmSubmitBtn");
+            confirmBtn.onclick = () => {
+                if (actionType === "reset") {
+                    document.getElementById("assignEvaluatorsForm").reset();  // Reset the form
+                } else if (actionType === "assign") {
+                    document.getElementById("assignEvaluatorsForm").submit();  // Submit the form
+                }
+
+                // Hide the confirmation modal after action
+                bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+            };
+
+            // Show the confirmation modal
+            new bootstrap.Modal(document.getElementById('confirmModal')).show();
+        }
+
+        // Auto close success alerts after 5 seconds
+        window.setTimeout(function () {
+            var alert = document.querySelector('.alert-success');
+            if (alert) {
+                var bsAlert = bootstrap.Alert.getInstance(alert) || new bootstrap.Alert(alert);
+                bsAlert.close();
+            }
+        }, 5000);
+    </script>
+}

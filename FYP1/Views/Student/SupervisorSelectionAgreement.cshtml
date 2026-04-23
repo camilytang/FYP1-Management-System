@@ -1,0 +1,260 @@
+@model FYP1.ViewModels.SupervisorSelectionAgreementViewModel
+@using FYP1.Models.Enums
+@using System.IO
+@{
+    ViewData["Title"] = "Agreement";
+}
+
+<!-- Breadcrumb -->
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Student")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("SupervisorSelection", "Student")" class="text-primary">Supervisor Selection</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("SupervisorSelectionHistory", "Student")" class="text-primary">Supervisor Selection History</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Agreement</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+
+<div>
+    <!-- Card for Supervisor Selection Agreement -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Supervisor Selection Agreement</h5>
+
+            <!-- Always Show the Download Agreement Form Button -->
+            <div class="ml-auto">
+                <a href="~/files/static/agreement-form.pdf" class="btn btn-primary" target="_blank">Download Agreement Form</a>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <!-- Instruction Section with CTA -->
+            <div class="alert alert-info mb-3">
+                <p><strong>Instructions:</strong> Please follow the steps below:</p>
+                <ul>
+                    <li>Download the agreement form PDF by clicking the button above.</li>
+                    <li>Fill in your details, sign the document, and then upload it using the form below.</li>
+                    <li>Wait for your supervisor to sign the document. Once signed, the supervisor will upload it.</li>
+                    <li>Once your supervisor has signed, submit the document to the committee for review.</li>
+                </ul>
+            </div>
+
+            <!-- Display Agreement Status -->
+            <div class="alert @(Model.Agreement.AgtApproveStatus == ApprovalStatus.Pending ? "alert-warning" :
+                   Model.Agreement.AgtApproveStatus == ApprovalStatus.Approved ? "alert-success" :
+                   "alert-danger") w-100 p-3 rounded">
+                <span>@Model.StatusMessage</span>
+            </div>
+
+            <!-- Student Section: Display Upload Form and Submission Status -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6><strong>Student Agreement</strong></h6>
+                </div>
+                <div class="card-body">
+                    @if (!Model.IsAgreementSigned || string.IsNullOrEmpty(Model.SupervisorSignedPath))
+                    {
+                        <!-- Display the file upload form and the option to resubmit -->
+                        <form method="post" enctype="multipart/form-data" action="@Url.Action("UploadAgreement", "Student")">
+                            <input type="hidden" name="staffNo" value="@Model.Supervisor.StaffNo" />
+
+                            <div class="form-group">
+                                <input type="file" class="form-control" name="AgtStudSignPath" required />
+                                <small class="d-block mb-2" style="font-style: italic;">
+                                    You can resubmit the agreement as long as the supervisor has not submitted their signed form.
+                                </small>
+                                <!-- Button to submit the form -->
+                                <button type="submit" class="btn btn-primary mt-2">Submit</button>
+                            </div>
+                        </form>
+                    }
+
+                    <!-- Display the submission details table if a file has been uploaded -->
+                    @if (Model.Student != null && !string.IsNullOrEmpty(Model.StudentSignedPath) && Model.StudentSignedPath != "No file uploaded")
+                    {
+                        <div class="mt-4">
+                            <h6><strong>Submission Details</strong></h6>
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Late Modified</th>
+                                        <th>Uploaded File</th>
+                                        <th>File Submission</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>@Model.StudentUploadDateTime</td>
+                                        <td>
+                                            @{
+                                                // Extract the file name from the full file path
+                                                var fileName = Model.StudentSignedPath?.Substring(Model.StudentSignedPath.LastIndexOf("\\") + 1);
+                                            }
+                                            @fileName
+                                        </td>
+                                        <td>
+                                            <!-- Descriptive download button for student's uploaded file -->
+                                            <a href="@Url.Content("~/" + Model.StudentSignedPath)" class="btn btn-outline-secondary btn-sm" target="_blank">Download File</a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Supervisor Section: Display supervisor's document if signed -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6><strong>Supervisor Agreement</strong></h6>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.SupervisorSignedPath))
+                    {
+                        <!-- Supervisor's signed agreement displayed in a table -->
+                        <h6>Submission Details</h6>
+                        <div class="mt-4">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Last Modified</th>
+                                        <th>Uploaded File</th>
+                                        <th>File Submission</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>@Model.SupervisorUploadDateTime</td>
+                                        <td>
+                                            @{
+                                                // Extract the file name from the full file path
+                                                var fileName = Model.SupervisorSignedPath?.Substring(Model.SupervisorSignedPath.LastIndexOf("\\") + 1);
+                                            }
+                                            @fileName
+                                        </td>
+                                        <td>
+                                            <!-- Descriptive download button for supervisor's uploaded file -->
+                                            <a href="@Url.Content("~/" + Model.SupervisorSignedPath)" class="btn btn-outline-secondary btn-sm" download>Download File</a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p>Your supervisor has not yet uploaded the signed agreement.</p>
+                    }
+                </div>
+            </div>
+
+
+            <!-- Committee Section: Allow submission to committee once supervisor's document is uploaded -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6><strong>Submit to Committee</strong></h6>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.SupervisorSignedPath))
+                    {
+                        @if (!Model.IsAgreementSubmitted)
+                        {
+                            <!-- Trigger Modal to Confirm Submission -->
+                            <form method="post" action="@Url.Action("SubmitToCommittee", "Student", new { id = Model.Agreement.AgtId })" id="submitToCommitteeForm">
+                                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#confirmSubmitModal">Submit to Committee</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <h6>Approval Status</h6>
+                            <div class="mt-4">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Approval Date & Time</th>
+                                            <th>Approval Status</th>
+                                            <th>Committee Comments</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model.CommitteeApprovalStatus == ApprovalStatus.Pending)
+                                        {
+                                            <tr>
+                                                <td>-</td>
+                                                <td>Under Review</td>
+                                                <td>Waiting for approval from the committee.</td>
+                                            </tr>
+                                        }
+                                        else if (Model.CommitteeApprovalStatus == ApprovalStatus.Approved)
+                                        {
+                                            <tr>
+                                                <td>@Model.CommitteeApprovalDate?.ToString("yyyy-MM-dd HH:mm")</td>
+                                                <td>Approved</td>
+                                                <td>@Model.CommitteeComment</td>
+                                            </tr>
+                                        }
+                                        else if (Model.CommitteeApprovalStatus == ApprovalStatus.Rejected)
+                                        {
+                                            <tr>
+                                                <td>@Model.CommitteeApprovalDate?.ToString("yyyy-MM-dd HH:mm")</td>
+                                                <td>Rejected</td>
+                                                <td>@Model.CommitteeComment</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p>The supervisor's signed document is not yet available for submission.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmSubmitModal" tabindex="-1" aria-labelledby="confirmSubmitModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmSubmitModalLabel">Confirm Submission</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to submit the supervisor's latest signed agreement to the committee? This action cannot be undone.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmSubmitBtn">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var confirmSubmitBtn = document.getElementById('confirmSubmitBtn');
+            if (confirmSubmitBtn) {
+                confirmSubmitBtn.addEventListener('click', function () {
+                    // Submit the form when the 'Submit' button in the modal is clicked
+                    document.getElementById('submitToCommitteeForm').submit();
+                    bootstrap.Modal.getInstance(document.getElementById('confirmSubmitModal')).hide();
+                });
+            }
+        });
+    </script>
+}

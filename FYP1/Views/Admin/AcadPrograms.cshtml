@@ -1,0 +1,182 @@
+@model List<FYP1.Models.AcadProgram>
+
+@{
+    ViewData["Title"] = "Academic Programs";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    TempData.Remove("SuccessMessage");
+}
+
+<!-- Breadcrumb -->
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Admin")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Academic Program List</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+
+<div class="card">
+
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Academic Programs List</h5>
+        <a asp-controller="Admin" asp-action="AcadProgramsAdd" class="btn btn-primary">+ Add Program</a>
+    </div>
+    
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+        <!-- Filter and search form -->
+        <form method="get" asp-action="Index" role="search" class="d-flex" style="width: 100%;">
+            <div class="d-flex align-items-center rounded-pill border overflow-hidden" style="border-color: #ced4da; width: 100%;">
+
+                <!-- Dropdown filter -->
+                <select name="statusFilter" aria-label="Filter by status" class="form-control border-0 rounded-0" style="max-width: 120px; box-shadow: none; height: 50px; -webkit-appearance: none; -moz-appearance: none; font-size: 1rem; background-color: transparent !important;">
+                    <option value="" selected="@(string.IsNullOrEmpty(ViewBag.StatusFilter?.ToString()) ? "selected" : null)">All Statuses</option>
+                    <option value="Enabled" selected="@(ViewBag.StatusFilter?.ToString().ToLower() == "enabled" ? "selected" : null)">Enabled</option>
+                    <option value="Disabled" selected="@(ViewBag.StatusFilter?.ToString().ToLower() == "disabled" ? "selected" : null)">Disabled</option>
+                </select>
+
+                <!-- Separator line -->
+                <div style="width: 1px; background-color: #999; height: 30px; margin: 0 8px;"></div>
+
+                <!-- Search input -->
+                <input type="search" name="searchTerm" placeholder="What are you looking for ...?" value="@(ViewBag.SearchTerm ?? "")" aria-label="Search" class="form-control border-0 rounded-0 flex-grow-1" style="box-shadow: none; height: 45px; font-size: 1rem; background-color: transparent !important;">
+
+                <!-- Search button with Light Blue -->
+                <button type="submit" class="btn rounded-pill ml-2 d-flex align-items-center justify-content-center" aria-label="Search" style="height: 50px; padding: 0 1.25rem; background-color: #8c57ff; border: none; color: white;" data-bs-toggle="tooltip" data-bs-placement="top" title="Click to search">
+                    <i class="ri-search-line" style="font-size: 1.2rem;"></i>
+                </button>
+            </div>
+        </form>
+
+    </div>
+
+    <div class="table-responsive text-nowrap">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody class="table-border-bottom-0">
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            <i class="ri-error-warning-line me-2"></i>
+                            No academic programs found. Click "Add Program" to get started.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <i class="ri-book-2-line ri-22px text-primary me-4"></i>
+                                <span>@item.AcadProgramCode</span>
+                            </td>
+                            <td>@item.AcadProgramName</td>
+                            <td>
+                                <span class="badge rounded-pill @(item.AcadProgramIsEnabled ? "bg-label-success" : "bg-label-danger") me-1">
+                                    @(item.AcadProgramIsEnabled ? "Enabled" : "Disabled")
+                                </span>
+                            </td>
+                            <td>
+                                <div class="dropdown">
+                                    <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                                        <i class="ri-more-2-line"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li>
+                                            <a asp-controller="Admin" asp-action="AcadProgramsEdit" asp-route-id="@item.AcadProgramId" class="dropdown-item">
+                                                <i class="ri-pencil-line me-1"></i> Edit
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#" class="dropdown-item program-status-toggle"
+                                               data-id="@item.AcadProgramId"
+                                               data-status="@(item.AcadProgramIsEnabled ? "Enabled" : "Disabled")">
+                                                <i class="ri-toggle-line me-1"></i> @(item.AcadProgramIsEnabled ? "Disable" : "Enable")
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+    </div>
+</div>
+
+<!-- Enable/Disable Confirmation Modal -->
+<div class="modal fade" id="programStatusModal" tabindex="-1" aria-labelledby="programStatusModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="programStatusModalLabel">Confirm Action</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="programStatusModalBody">
+                <!-- Filled dynamically with action message -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <!-- Confirmation link -->
+                <a id="programConfirmBtn" class="btn btn-primary">Confirm</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        const programStatusModal = new bootstrap.Modal(document.getElementById('programStatusModal'));
+        const programStatusModalBody = document.getElementById('programStatusModalBody');
+        const programConfirmBtn = document.getElementById('programConfirmBtn');
+
+        document.querySelectorAll('.program-status-toggle').forEach(function (el) {
+            el.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                var programId = this.getAttribute('data-id');
+                var status = this.getAttribute('data-status');
+                var action = status === "Enabled" ? "disable" : "enable";
+
+                // Set dynamic modal message
+                programStatusModalBody.textContent = `Are you sure you want to ${action} this academic program?`;
+
+                // Set the href for the GET action
+                programConfirmBtn.href = `/Admin/AcadProgramsDelete/${programId}`;
+
+                programStatusModal.show();
+            });
+        });
+
+        // Auto close success alerts after 5 seconds
+        window.setTimeout(function() {
+            var alert = document.querySelector('.alert-success');
+            if (alert) {
+                var bsAlert = bootstrap.Alert.getInstance(alert) || new bootstrap.Alert(alert);
+                bsAlert.close();
+            }
+        }, 5000);
+    </script>
+}

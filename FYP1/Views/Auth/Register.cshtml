@@ -1,0 +1,187 @@
+@model FYP1.ViewModels.RegisterViewModel
+@using FYP1.Models.Enums
+
+@{
+    Layout = "_BlankLayout";
+    ViewData["Title"] = "Register";
+}
+
+@section PageStyles {
+    <link rel="stylesheet" href="~/vendor/css/pages/page-auth.css" />
+}
+
+<div class="position-relative">
+    <div class="authentication-wrapper authentication-basic container-p-y">
+        <div class="authentication-inner py-6 mx-4">
+
+            <!-- Register Card -->
+            <div class="card p-7">
+                <!-- Logo -->
+                <div class="app-brand justify-content-center mt-5">
+                    <a href="/" class="app-brand-link gap-3">
+                        <span class="app-brand-logo demo">
+                            <img src="~/files/static/FYP1 Logo.png" alt="FYP1 Logo" style="width: 150px; height: auto;" />
+                        </span>
+                        @* <span class="app-brand-text demo text-heading fw-semibold">@TempData.Peek("appName")</span> *@
+                    </a>
+                </div>
+
+                <div class="card-body mt-1">
+                    <h4 class="mb-1">Adventure starts here 🚀</h4>
+                    <p class="mb-5">Register an Account</p>
+
+                    <form asp-action="Register" asp-controller="Register" method="post" id="formAuthentication" class="mb-5">
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                        <!-- Common fields -->
+                        <div class="form-floating form-floating-outline mb-5">
+                            <input asp-for="Name" class="form-control" placeholder="Full Name" />
+                            <label asp-for="Name"></label>
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating form-floating-outline mb-5">
+                            <input asp-for="Email" class="form-control" placeholder="UTM Email" />
+                            <label asp-for="Email"></label>
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating form-floating-outline mb-5">
+                            <input asp-for="IcNo" class="form-control" placeholder="IC Number" />
+                            <label asp-for="IcNo"></label>
+                            <span asp-validation-for="IcNo" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating form-floating-outline mb-5">
+                            <input asp-for="TelNo" class="form-control" placeholder="Tel No." />
+                            <label asp-for="TelNo"></label>
+                            <span asp-validation-for="TelNo" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-5 form-password-toggle">
+                            <div class="input-group input-group-merge">
+                                <div class="form-floating form-floating-outline flex-grow-1">
+                                    <input asp-for="Password" class="form-control" placeholder="••••••••••••" />
+                                    <label asp-for="Password"></label>
+                                    <span asp-validation-for="Password" class="text-danger"></span>
+                                </div>
+                                <span class="input-group-text cursor-pointer"><i class="ri-eye-off-line ri-20px"></i></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-5 form-password-toggle">
+                            <div class="input-group input-group-merge">
+                                <div class="form-floating form-floating-outline flex-grow-1">
+                                    <input asp-for="ConfirmPassword" class="form-control" placeholder="••••••••••••" />
+                                    <label asp-for="ConfirmPassword"></label>
+                                    <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                                </div>
+                                <span class="input-group-text cursor-pointer"><i class="ri-eye-off-line ri-20px"></i></span>
+                            </div>
+                        </div>
+
+                        <!-- Role selector -->
+                        <div class="form-floating form-floating-outline mb-5">
+                            <select asp-for="RoleType" class="form-control" id="RoleType"
+                                    asp-items="Html.GetEnumSelectList<FYP1.Models.Enums.RoleType>()">
+                                <option value="">Select Role</option>
+                            </select>
+                            <label asp-for="RoleType"></label>
+                            <span asp-validation-for="RoleType" class="text-danger"></span>
+                        </div>
+
+                        <!-- Student-specific fields -->
+                        <div id="studentFields" style="display:none;">
+                            <div class="form-floating form-floating-outline mb-5">
+                                <input asp-for="MatricsNo" class="form-control" placeholder="Matric No" />
+                                <label asp-for="MatricsNo"></label>
+                                <span asp-validation-for="MatricsNo" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-floating form-floating-outline mb-5">
+                                <input asp-for="CurrentYear" type="number" min="1" max="6" class="form-control" placeholder="Current Year" />
+                                <label asp-for="CurrentYear"></label>
+                                <span asp-validation-for="CurrentYear" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-floating form-floating-outline mb-5">
+                                <input asp-for="CurrentSemester" type="number" min="1" max="2" class="form-control" placeholder="Current Semester" />
+                                <label asp-for="CurrentSemester"></label>
+                                <span asp-validation-for="CurrentSemester" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-floating form-floating-outline mb-5">
+                                <select asp-for="CourseId" class="form-control"
+                                        asp-items="@(new SelectList(Model.Courses, "AcadProgramId", "AcadProgramName"))">
+                                    <option value="">Select Course</option>
+                                </select>
+                                <label asp-for="CourseId"></label>
+                                <span asp-validation-for="CourseId" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Staff-specific fields -->
+                        <div id="staffFields" style="display:none;">
+                            <div class="form-floating form-floating-outline mb-5">
+                                <input asp-for="StaffNo" class="form-control" placeholder="Staff No" />
+                                <label asp-for="StaffNo"></label>
+                                <span asp-validation-for="StaffNo" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary d-grid w-100 mb-5">Sign Up</button>
+
+                    </form>
+
+                    <p class="text-center mb-5">
+                        <span>Already have an account?</span>
+                        <a asp-controller="Login" asp-action="Index">Sign in instead</a>
+                    </p>
+                </div>
+            </div>
+            <!-- Register Card -->
+
+            <img src="~/img/illustrations/tree-3.png" alt="auth-tree" class="authentication-image-object-left d-none d-lg-block" />
+            <img src="~/img/illustrations/auth-basic-mask-light.png" class="authentication-image d-none d-lg-block" height="172" alt="triangle-bg" data-app-light-img="illustrations/auth-basic-mask-light.png" data-app-dark-img="illustrations/auth-basic-mask-dark.png" />
+            <img src="~/img/illustrations/tree.png" alt="auth-tree" class="authentication-image-object-right d-none d-lg-block" />
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+      function toggleFields() {
+        const roleValue = parseInt(document.getElementById("RoleType").value, 10);
+        const studentFields = document.getElementById("studentFields");
+        const staffFields = document.getElementById("staffFields");
+
+        // Hide both sections by default
+        studentFields.style.display = "none";
+        staffFields.style.display = "none";
+
+        // Disable and clear inputs helper
+        function disableAndClear(container) {
+          Array.from(container.querySelectorAll("input, select")).forEach(el => {
+            el.disabled = true;
+            el.value = "";
+          });
+        }
+
+        disableAndClear(studentFields);
+        disableAndClear(staffFields);
+
+        if (roleValue === 0) { // Student
+          studentFields.style.display = "block";
+          Array.from(studentFields.querySelectorAll("input, select")).forEach(el => el.disabled = false);
+        } else if (roleValue === 1 || roleValue === 2) { // Lecturer or Admin
+          staffFields.style.display = "block";
+          Array.from(staffFields.querySelectorAll("input, select")).forEach(el => el.disabled = false);
+        }
+      }
+
+      document.getElementById("RoleType").addEventListener("change", toggleFields);
+      window.onload = toggleFields;
+    </script>
+
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

@@ -1,0 +1,155 @@
+@model List<FYP1.Models.Proposal>
+@using FYP1.Models.Enums
+
+@{
+    ViewData["Title"] = "Supervisee Proposals";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    TempData.Remove("SuccessMessage");
+}
+
+
+<!-- Breadcrumb -->
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Lecturer")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Supervisee Proposals</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+
+<!-- Filter and Search Form -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Supervisee Proposals</h5>
+    </div>
+
+        <div class="card-body">
+            <form method="get" asp-action="Index" role="search" class="d-flex" style="width: 100%;">
+                <div class="d-flex align-items-center rounded-pill border overflow-hidden" style="border-color: #ced4da; width: 100%;">
+
+                    <!-- Dropdown for Supervisor Approval Status -->
+                    <select name="supervisorApprovalStatusFilter" class="form-control border-0 rounded-0" style="max-width: 150px; box-shadow: none; height: 45px; font-size: 1rem; background-color: transparent !important;">
+                        <option value="" selected="@(string.IsNullOrEmpty(ViewBag.SupervisorApprovalStatusFilter?.ToString()) ? "selected" : null)">All Statuses</option>
+                        <option value="Pending" selected="@(ViewBag.SupervisorApprovalStatusFilter?.ToLower() == "pending" ? "selected" : null)">Pending</option>
+                        <option value="Approved" selected="@(ViewBag.SupervisorApprovalStatusFilter?.ToLower() == "approved" ? "selected" : null)">Approved</option>
+                        <option value="Rejected" selected="@(ViewBag.SupervisorApprovalStatusFilter?.ToLower() == "rejected" ? "selected" : null)">Rejected</option>
+                    </select>
+
+                    <!-- Separator line -->
+                    <div style="width: 1px; background-color: #999; height: 30px; margin: 0 8px;"></div>
+
+
+                    <!-- Search input -->
+                    <input type="search" name="searchTerm" placeholder="Search proposals..." value="@(ViewBag.SearchTerm ?? "")" aria-label="Search" class="form-control border-0 rounded-0 flex-grow-1" style="box-shadow: none; height: 45px; font-size: 1rem; background-color: transparent !important;">
+
+
+                    <!-- Search button -->
+                    <button type="submit" class="btn rounded-pill ml-2 d-flex align-items-center justify-content-center" aria-label="Search" style="height: 50px; padding: 0 1.25rem; background-color: #8c57ff; border: none; color: white;" data-bs-toggle="tooltip" data-bs-placement="top" title="Click to search">
+                        <i class="ri-search-line" style="font-size: 1.2rem;"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    <div class="table-responsive text-nowrap">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Proposal Title</th>
+                    <th>Submitted On</th>
+                    <th>Your Approval Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody class="table-border-bottom-0">
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            <i class="ri-error-warning-line me-2"></i>
+                            No proposals found.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var proposal in Model)
+                    {
+                        <tr>
+                            <!-- Corrected to use StudentName -->
+                            <td>@proposal.Student.StudentName</td>
+                            <td>@proposal.ProposalTitle</td>
+                            <td>@proposal.ProposalDateTime?.ToString("dd/MM/yyyy hh:mm tt")</td>
+                            <td>
+                                @{
+                                    string badgeColor = proposal.SupervisorApprovalStatus switch
+                                    {
+                                        ApprovalStatus.Pending => "bg-label-warning",
+                                        ApprovalStatus.Approved => "bg-label-success",
+                                        ApprovalStatus.Rejected => "bg-label-danger",
+                                        _ => "bg-label-secondary"
+                                    };
+                                }
+                                <span class="badge rounded-pill @badgeColor me-1">
+                                    @proposal.SupervisorApprovalStatus.ToString()
+                                </span>
+                            </td>
+                            <td>
+                                <div class="dropdown">
+                                    <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                                        <i class="ri-more-2-line"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <!-- View Proposal Details for Pending Proposal (Take to ProposalApproval page) -->
+                                        @if (proposal.SupervisorApprovalStatus == ApprovalStatus.Pending)
+                                        {
+                                            <li>
+                                                <a asp-controller="Supervisor" asp-action="ProposalApproval" asp-route-id="@proposal.ProposalId" class="dropdown-item">
+                                                    <i class="ri-edit-line me-1"></i> View Details & Add Comment
+                                                </a>
+                                            </li>
+                                        }
+                                        else if (proposal.SupervisorApprovalStatus == ApprovalStatus.Approved || proposal.SupervisorApprovalStatus == ApprovalStatus.Rejected)
+                                        {
+                                            <!-- View Proposal Details for Approved/Rejected Proposal (Take to ProposalView page) -->
+                                            <li>
+                                                <a asp-controller="Supervisor" asp-action="ProposalView" asp-route-id="@proposal.ProposalId" class="dropdown-item">
+                                                    <i class="ri-eye-line me-1"></i> View/Edit Details
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+     // Auto close success alerts after 5 seconds
+    window.setTimeout(function () {
+        var alert = document.querySelector('.alert-success');
+        if (alert) {
+            var bsAlert = bootstrap.Alert.getInstance(alert) || new bootstrap.Alert(alert);
+            bsAlert.close();
+        }
+    }, 5000);
+</script>
+}

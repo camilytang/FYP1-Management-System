@@ -1,0 +1,162 @@
+@model FYP1.ViewModels.SupervisorSelectionHistoryViewModel
+@using FYP1.Models.Enums;
+
+@{
+    ViewData["Title"] = "Supervisor Selection History";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    TempData.Remove("SuccessMessage");
+}
+
+<!-- Breadcrumb -->
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Student")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("SupervisorSelection", "Student")" class="text-primary">Supervisor Selection</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Supervisor Selection History</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Supervisor Selection History</h5>
+    </div>
+
+    <div class="card-body">
+        <!-- Displaying the alert message based on the latest selection status -->
+        @if (Model.SelectionHistory.Any())
+        {
+            var latestSelection = Model.SelectionHistory.FirstOrDefault();
+
+            @if (latestSelection != null)
+            {
+                <div class="alert
+                            @(latestSelection.SelectionApproveStatus == ApprovalStatus.Pending ? "alert-warning" :
+                               latestSelection.SelectionApproveStatus == ApprovalStatus.Approved ? "alert-success" :
+                               "alert-danger") w-100 p-3 rounded">
+                    <span>
+                        @if (latestSelection.SelectionApproveStatus == ApprovalStatus.Pending)
+                        {
+                            @:Your latest selection is under review. Please wait for approval.
+                        }
+                        else if (latestSelection.SelectionApproveStatus == ApprovalStatus.Approved)
+                        {
+                            @:Your latest selection has been approved. Please complete the agreement form.
+                        }
+                        else if (latestSelection.SelectionApproveStatus == ApprovalStatus.Rejected)
+                        {
+                            @:Your latest selection was rejected. Please select another supervisor.
+                        }
+                    </span>
+                </div>
+            }
+        }
+
+        <div class="table-responsive text-nowrap">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Staff No.</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Tel No.</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="table-border-bottom-0">
+                    @if (!Model.SelectionHistory.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="ri-error-warning-line me-2"></i>
+                                No supervisor selection history found.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model.SelectionHistory)
+                        {
+                            // Assign badge class based on status
+                            string badgeClass = item.SelectionApproveStatus switch
+                            {
+                                ApprovalStatus.Pending => "bg-label-warning",  // Pending status
+                                ApprovalStatus.Approved => "bg-label-success", // Approved status
+                                ApprovalStatus.Rejected => "bg-label-danger",  // Rejected status
+                                _ => "bg-label-dark"  // Default if unknown status
+                            };
+
+                            <tr>
+                                <td>@item.SelectionDateTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                <td>@item.SupervisorStaffNo</td>
+                                <td>@item.SupervisorName</td>
+                                <td>@item.SupervisorEmail</td>
+                                <td>@item.SupervisorTelNo</td>
+                                <td>
+                                    <span class="badge rounded-pill @badgeClass">
+                                        @item.SelectionApproveStatus.ToString()
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="dropdown">
+                                        <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                                            <i class="ri-more-2-line"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            @if (item.SelectionApproveStatus == ApprovalStatus.Approved)
+                                            {
+                                                <li>
+                                                    <a href="@Url.Action("SupervisorSelectionAgreement", "Student")/@item.SupervisorStaffNo" class="dropdown-item">
+                                                        <i class="ri-check-line me-1"></i> Complete Agreement
+                                                    </a>
+                                                </li>
+                                            }
+                                            else if (item.SelectionApproveStatus == ApprovalStatus.Rejected)
+                                            {
+                                                @* Check if the student has already reselected *@
+                                                var hasReselected = Model.SelectionHistory.Any(s => s.SelectionApproveStatus == ApprovalStatus.Pending && s.SupervisorStaffNo == item.SupervisorStaffNo);
+
+                                                @if (hasReselected)
+                                                {
+                                                    <li>
+                                                        <span class="dropdown-item text-muted">You’ve already reselected. Please wait for review.</span>
+                                                    </li>
+                                                }
+                                                else
+                                                {
+                                                    <li>
+                                                       <a href="@Url.Action("SupervisorSelection", "Student")" class="dropdown-item">
+                                                         <i class="ri-refresh-line me-1"></i> Reselect Supervisor
+                                                       </a>
+                                                    </li>
+                                                }
+                                            }
+                                            else if (item.SelectionApproveStatus == ApprovalStatus.Pending)
+                                            {
+                                                <li>
+                                                    <span class="dropdown-item text-muted">You’ve already reselected. Please wait for review.</span>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

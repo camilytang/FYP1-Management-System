@@ -1,0 +1,171 @@
+@model List<FYP1.Models.Domain>
+
+@{
+    ViewData["Title"] = "Domains";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    TempData.Remove("SuccessMessage");
+}
+
+<!-- Breadcrumb -->
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Lecturer")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Domain List</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Domains List</h5>
+        <a asp-controller="CommitteeDomain" asp-action="DomainAdd" class="btn btn-primary">+ Add Domain</a>
+    </div>
+
+    <div class="card-body">
+        <!-- Filter and search form -->
+        <form method="get" asp-action="Index" role="search" class="d-flex" style="width: 100%;">
+            <div class="d-flex align-items-center rounded-pill border overflow-hidden" style="border-color: #ced4da; width: 100%;">
+
+                <!-- Dropdown filter -->
+                <select name="statusFilter" aria-label="Filter by status" class="form-control border-0 rounded-0" style="max-width: 120px; box-shadow: none; height: 50px; -webkit-appearance: none; -moz-appearance: none; font-size: 1rem; background-color: transparent !important;">
+                    <option value="" selected="@(string.IsNullOrEmpty(ViewBag.StatusFilter?.ToString()) ? "selected" : null)">All Statuses</option>
+                    <option value="Enabled" selected="@(ViewBag.StatusFilter?.ToString().ToLower() == "enabled" ? "selected" : null)">Enabled</option>
+                    <option value="Disabled" selected="@(ViewBag.StatusFilter?.ToString().ToLower() == "disabled" ? "selected" : null)">Disabled</option>
+                </select>
+
+                <!-- Separator line -->
+                <div style="width: 1px; background-color: #999; height: 30px; margin: 0 8px;"></div>
+
+                <!-- Search input -->
+                <input type="search" name="searchTerm" placeholder="What are you looking for ...?" value="@(ViewBag.SearchTerm ?? "")" aria-label="Search" class="form-control border-0 rounded-0 flex-grow-1" style="box-shadow: none; height: 45px; font-size: 1rem; background-color: transparent !important;">
+
+                <!-- Search button -->
+                <button type="submit" class="btn rounded-pill ml-2 d-flex align-items-center justify-content-center" aria-label="Search" style="height: 50px; padding: 0 1.25rem; background-color: #8c57ff; border: none; color: white;" data-bs-toggle="tooltip" data-bs-placement="top" title="Click to search">
+                    <i class="ri-search-line" style="font-size: 1.2rem;"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive text-nowrap">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th><i class="ri-server-line me-1"></i>Name</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody class="table-border-bottom-0">
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-4">
+                            <i class="ri-error-warning-line me-2"></i>
+                            No domains found. Click "Add Domain" to get started.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <i class="ri-server-line ri-22px text-primary me-4"></i>
+                                <span>@item.DomainName</span>
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill @(item.DomainIsEnabled ? "bg-label-success" : "bg-label-danger") me-1">
+                                    @(item.DomainIsEnabled ? "Enabled" : "Disabled")
+                                </span>
+                            </td>
+                            <td>
+                                <div class="dropdown">
+                                    <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                                        <i class="ri-more-2-line"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li>
+                                            <a asp-controller="CommitteeDomain" asp-action="DomainEdit" asp-route-id="@item.DomainId" class="dropdown-item">
+                                                <i class="ri-pencil-line me-1"></i> Edit
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#" class="dropdown-item domain-status-toggle"
+                                               data-id="@item.DomainId"
+                                               data-status="@(item.DomainIsEnabled ? "Enabled" : "Disabled")">
+                                                <i class="ri-toggle-line me-1"></i> @(item.DomainIsEnabled ? "Disable" : "Enable")
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Enable/Disable Confirmation Modal -->
+<div class="modal fade" id="domainStatusModal" tabindex="-1" aria-labelledby="domainStatusModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="domainStatusModalLabel">Please Confirm</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="domainStatusModalBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <a id="domainConfirmBtn" class="btn btn-primary">Confirm</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        const domainStatusModal = new bootstrap.Modal(document.getElementById('domainStatusModal'));
+        const domainStatusModalBody = document.getElementById('domainStatusModalBody');
+        const domainConfirmBtn = document.getElementById('domainConfirmBtn');
+
+        document.querySelectorAll('.domain-status-toggle').forEach(el => {
+            el.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                const id = this.getAttribute('data-id');
+                const status = this.getAttribute('data-status');
+                const action = status === "Enabled" ? "disable" : "enable";
+
+                domainStatusModalBody.textContent = `Are you sure you want to ${action} this domain?`;
+
+                // Set the href for GET action
+                domainConfirmBtn.href = `/Committee/DomainToggle/${id}`;
+
+                domainStatusModal.show();
+            });
+        });
+
+        // Auto close success alerts after 5 seconds
+        window.setTimeout(function () {
+            var alert = document.querySelector('.alert-success');
+            if (alert) {
+                var bsAlert = bootstrap.Alert.getInstance(alert) || new bootstrap.Alert(alert);
+                bsAlert.close();
+            }
+        }, 5000);
+    </script>
+}

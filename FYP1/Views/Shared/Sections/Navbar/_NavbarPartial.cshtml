@@ -1,0 +1,70 @@
+@using System.Security.Claims
+
+@* ! Brand demo (display only for navbar-full and hide on below xl) *@
+@if (ViewData["navbarFull"] != null)
+{
+  <div class="navbar-brand app-brand demo d-none d-xl-flex py-0 me-6">
+  <a asp-controller="Dashboards" asp-action="Index" class="app-brand-link gap-2">
+    <span class="app-brand-logo demo">
+      @await Html.PartialAsync("../_Partials/_Macros")
+      </span>
+      <span class="app-brand-text demo menu-text fw-semibold ms-1">@TempData.Peek("appName")</span>
+    </a>
+  </div>
+}
+
+@* ! Not required for layout-without-menu *@
+@if (ViewData["navbarHideToggle"] == null)
+{
+  <div class="layout-menu-toggle navbar-nav align-items-xl-center me-4 me-xl-0 d-xl-none">
+  <a class="nav-item nav-link px-0 me-xl-6" href="javascript:void(0)">
+    <i class="ri-menu-fill ri-24px"></i>
+  </a>
+</div>
+}
+
+<div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
+
+    <!-- /Profile -->
+    @{
+        var fullName = User.Identity.Name ?? "User";  // Access the Name from claims
+        var roleClaim = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Role)?.Value;  // Access role from claims
+
+        // Parse role from the claim to the RoleType enum
+        var role = Enum.TryParse(roleClaim, out FYP1.Models.Enums.RoleType roleType) ? roleType : FYP1.Models.Enums.RoleType.Student;
+
+        // Build profile URL based on the parsed role
+        var profileUrl = $"/{role}/Profile";
+    }
+    <ul class="navbar-nav flex-row align-items-center ms-auto">
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle p-0" href="javascript:void(0);" data-bs-toggle="dropdown">
+                <span class="fw-semibold">Hi, @fullName</span><br />
+                <small class="text-muted">@role</small>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end mt-3 py-2">
+                <li>
+                    <!-- Dynamically set the profile link based on the user's role -->
+                    <a href="@profileUrl" class="dropdown-item">
+                        <i class="ri-user-3-line ri-22px me-2"></i>
+                        <span class="align-middle">My Profile</span>
+                    </a>
+                </li>
+                <li><div class="dropdown-divider"></div></li>
+                <li>
+                    <div class="d-flex justify-content-center px-4 pt-2 pb-1">
+                        <form asp-controller="Logout" asp-action="Logout" method="post">
+                            <button type="submit" class="btn btn-danger d-flex">
+                                <small class="align-middle">Logout</small>
+                                <i class="ri-logout-box-r-line ms-2 ri-16px"></i>
+                            </button>
+                        </form>
+                    </div>
+                </li>
+            </ul>
+        </li>
+    </ul>
+    <!-- /Profile -->
+</div>
+
+

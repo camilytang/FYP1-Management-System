@@ -1,0 +1,161 @@
+@model FYP1.ViewModels.StudentProfileViewModel
+
+@{
+    ViewData["Title"] = "Edit Student Profile";
+}
+
+<!-- Success Message -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    TempData.Remove("SuccessMessage");
+}
+
+<!-- Breadcrumb -->
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Student")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Profile", "Student")" class="text-primary">Profile</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Edit Profile</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl">
+        <div class="card mb-6">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Edit Student Profile</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="ProfileEdit" asp-route-id="@Model.StudentId" method="post" id="formStudentProfileEdit">
+                    <input type="hidden" asp-for="StudentId" />
+
+                    <!-- Student Name -->
+                    <div class="form-floating mb-3">
+                        <input asp-for="StudentName" class="form-control" />
+                        <label asp-for="StudentName">Student Name</label>
+                        <span asp-validation-for="StudentName" class="text-danger"></span>
+                    </div>
+
+                    <!-- IC No -->
+                    <div class="form-floating mb-3">
+                        <input asp-for="StudentIcNo" class="form-control" />
+                        <label asp-for="StudentIcNo">IC No</label>
+                        <span asp-validation-for="StudentIcNo" class="text-danger"></span>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="form-floating mb-3">
+                        <input asp-for="StudentEmail" class="form-control" />
+                        <label asp-for="StudentEmail">Email</label>
+                        <span asp-validation-for="StudentEmail" class="text-danger"></span>
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="form-floating mb-3">
+                        <input asp-for="StudentTelNo" class="form-control" />
+                        <label asp-for="StudentTelNo">Phone Number</label>
+                        <span asp-validation-for="StudentTelNo" class="text-danger"></span>
+                    </div>
+
+                    <!-- Matric No -->
+                    <div class="form-floating mb-3">
+                        <input asp-for="StudentMatricsNo" class="form-control" />
+                        <label asp-for="StudentMatricsNo">Matric No</label>
+                        <span asp-validation-for="StudentMatricsNo" class="text-danger"></span>
+                    </div>
+
+                    <!-- Current Year -->
+                    <div class="form-floating mb-3">
+                        <input asp-for="StudentCurrentYear" class="form-control" />
+                        <label asp-for="StudentCurrentYear">Current Year</label>
+                        <span asp-validation-for="StudentCurrentYear" class="text-danger"></span>
+                    </div>
+
+                    <!-- Current Semester -->
+                    <div class="form-floating mb-3">
+                        <input asp-for="StudentCurrentSemester" class="form-control" />
+                        <label asp-for="StudentCurrentSemester">Current Semester</label>
+                        <span asp-validation-for="StudentCurrentSemester" class="text-danger"></span>
+                    </div>
+
+                    <!-- New Password -->
+                    <div class="form-floating mb-3">
+                        <input asp-for="NewPassword" type="password" class="form-control" placeholder="Leave blank if no changes" />
+                        <label asp-for="NewPassword">New Password (Leave blank if no changes)</label>
+                        <span asp-validation-for="NewPassword" class="text-danger"></span>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex justify-content-end">
+                        <button type="button" class="btn btn-outline-secondary me-3" onclick="confirmAction('reset')">Reset</button>
+                        <button type="button" class="btn btn-primary" onclick="confirmAction('save')">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Please Confirm</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="confirmModalBody">Are you sure?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmSubmitBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        function confirmAction(actionType) {
+            let msg = "";
+            switch (actionType) {
+                case "save":
+                    msg = "Are you sure you want to save the changes?";
+                    break;
+                case "reset":
+                    msg = "Are you sure you want to reset the form?";
+                    break;
+            }
+
+            document.getElementById("confirmModalBody").textContent = msg;
+
+            const confirmBtn = document.getElementById("confirmSubmitBtn");
+            confirmBtn.onclick = () => {
+                if (actionType === "reset") {
+                    document.getElementById("formStudentProfileEdit").reset(); // Reset form
+                } else {
+                    document.getElementById("formStudentProfileEdit").submit(); // Submit form
+                }
+                bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+            };
+
+            new bootstrap.Modal(document.getElementById('confirmModal')).show();
+        }
+
+        // Auto close success alerts after 5 seconds
+        window.setTimeout(function() {
+          var alert = document.querySelector('.alert-success');
+          if (alert) {
+            var bsAlert = bootstrap.Alert.getInstance(alert) || new bootstrap.Alert(alert);
+            bsAlert.close();
+          }
+        }, 5000);
+    </script>
+}

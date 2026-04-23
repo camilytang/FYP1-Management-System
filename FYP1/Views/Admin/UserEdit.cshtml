@@ -1,0 +1,279 @@
+@model FYP1.ViewModels.UserEditViewModel
+@using FYP1.Models.Enums
+
+@{
+    ViewData["Title"] = "Edit User";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    TempData.Remove("SuccessMessage");
+}
+
+<!-- Breadcrumb -->
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Admin")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("UserManagement", "Admin")" class="text-primary">User Management List</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Edit User</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Edit a User</h5>
+    </div>
+    <div class="card-body">
+        <form asp-controller="AdminUserManagement" asp-action="UserEdit" method="post" id="formAuthentication" novalidate>
+            <!-- Hidden UserId Field -->
+            <input type="hidden" asp-for="UserId" />
+
+            <div class="row">
+                <!-- Full Name and Email -->
+                <div class="col-md-6">
+                    <div class="form-floating form-floating-outline mb-5">
+                        <input asp-for="Name" class="form-control" placeholder="Full Name" />
+                        <label asp-for="Name"></label>
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating form-floating-outline mb-5">
+                        <input asp-for="Email" class="form-control" placeholder="UTM Email" />
+                        <label asp-for="Email"></label>
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- IC No and Tel No -->
+                <div class="col-md-6">
+                    <div class="form-floating form-floating-outline mb-5">
+                        <input asp-for="IcNo" class="form-control" placeholder="IC Number" />
+                        <label asp-for="IcNo"></label>
+                        <span asp-validation-for="IcNo" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating form-floating-outline mb-5">
+                        <input asp-for="TelNo" class="form-control" placeholder="Tel No." />
+                        <label asp-for="TelNo"></label>
+                        <span asp-validation-for="TelNo" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Role selector -->
+            <div class="col-12">
+                <div class="form-floating form-floating-outline mb-5">
+                    <select asp-for="RoleType" class="form-control" id="RoleType" disabled asp-items="Model.RoleSelectList">
+                        <option value="" disabled>Select Role</option>
+                    </select>
+                    <label asp-for="RoleType"></label>
+                    <span asp-validation-for="RoleType" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Student-specific fields -->
+            <div id="studentFields" style="display:none;">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-floating form-floating-outline mb-5">
+                            <input asp-for="MatricsNo" class="form-control" placeholder="Matric No" />
+                            <label asp-for="MatricsNo"></label>
+                            <span asp-validation-for="MatricsNo" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating form-floating-outline mb-5">
+                            <select asp-for="CourseId" class="form-control"
+                                    asp-items="@(new SelectList(Model.Courses, "AcadProgramId", "AcadProgramName"))">
+                                <option value="" disabled selected>--- Select Course ---</option>
+                            </select>
+                            <label asp-for="CourseId"></label>
+                            <span asp-validation-for="CourseId" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating form-floating-outline mb-5">
+                            <input asp-for="CurrentYear" type="number" min="1" max="6" class="form-control" placeholder="Current Year" />
+                            <label asp-for="CurrentYear"></label>
+                            <span asp-validation-for="CurrentYear" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-floating form-floating-outline mb-5">
+                            <input asp-for="CurrentSemester" type="number" min="1" max="2" class="form-control" placeholder="Current Semester" />
+                            <label asp-for="CurrentSemester"></label>
+                            <span asp-validation-for="CurrentSemester" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Staff-specific fields (Lecturer/Staff) -->
+            <div id="staffFields" style="display:none;">
+                <div class="form-floating form-floating-outline mb-5">
+                    <input asp-for="StaffNo" class="form-control" placeholder="Staff No" />
+                    <label asp-for="StaffNo"></label>
+                    <span asp-validation-for="StaffNo" class="text-danger"></span>
+                </div>
+
+                <div id="committeeFields" style="display:none;">
+                    <div class="form-floating form-floating-outline mb-5">
+                        <select asp-for="LecturerIsCommittee" class="form-control">
+                            <option value="" disabled selected>--- Select Status ---</option>
+                            <option value="false">No</option>
+                            <option value="true">Yes</option>
+                        </select>
+                        <label asp-for="LecturerIsCommittee">Is this Lecturer a Committee?</label>
+                        <span asp-validation-for="LecturerIsCommittee" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div id="courseFields" style="display:none;">
+                    <div class="form-floating form-floating-outline mb-5">
+                        <select asp-for="CourseId" class="form-control"
+                                asp-items="@(new SelectList(Model.Courses, "AcadProgramId", "AcadProgramName"))">
+                            <option value="" disabled selected>Select Program</option>
+                        </select>
+                        <label asp-for="CourseId"></label>
+                        <span asp-validation-for="CourseId" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buttons-->
+            <div class="mt-6 d-flex justify-content-end">
+                <button type="button" class="btn btn-outline-secondary me-3" onclick="confirmEditAction('reset')">Reset</button>
+                <button type="button" class="btn btn-primary" onclick="confirmEditAction('save')">Save</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="editConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Please Confirm</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="editConfirmModalBody">Are you sure?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="editConfirmSubmitBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script>
+        window.onload = function () {
+            const roleTypeSelect = document.getElementById("RoleType");
+            const roleType = roleTypeSelect ? parseInt(roleTypeSelect.value, 10) : @Model.RoleType; // Default to 0 if RoleType is empty
+
+            console.log("RoleType value passed from model: " + roleType);  // Logging RoleType
+
+            toggleFields(roleType);  // Trigger field visibility based on RoleType
+
+            // If LecturerIsCommittee is already true, show the course fields
+            const lecturerIsCommittee = document.getElementById("LecturerIsCommittee");
+            if (lecturerIsCommittee && lecturerIsCommittee.value === "true") {
+                document.getElementById("courseFields").style.display = "block";
+            }
+        };
+
+        document.getElementById("RoleType").addEventListener("change", function () {
+            const roleValue = parseInt(this.value, 10);
+            toggleFields(roleValue);  // Update fields visibility when RoleType changes
+        });
+
+        document.getElementById("LecturerIsCommittee").addEventListener("change", function () {
+            const courseFields = document.getElementById("courseFields");
+            courseFields.style.display = this.value === "true" ? "block" : "none";
+        });
+
+        function toggleFields(roleValue) {
+            const studentFields = document.getElementById("studentFields");
+            const staffFields = document.getElementById("staffFields");
+            const courseFields = document.getElementById("courseFields");
+            const committeeFields = document.getElementById("committeeFields");
+
+            // Hide all fields initially
+            studentFields.style.display = "none";
+            staffFields.style.display = "none";
+            courseFields.style.display = "none";
+            committeeFields.style.display = "none";
+
+            // Disable all fields initially
+            function disableFields(container) {
+                Array.from(container.querySelectorAll("input, select")).forEach(el => {
+                    el.disabled = true;
+                });
+            }
+
+            disableFields(studentFields);
+            disableFields(staffFields);
+            disableFields(courseFields);
+            disableFields(committeeFields);
+
+            // Show fields based on the role type
+            if (roleValue === 0) {  // Student
+                studentFields.style.display = "block";
+                Array.from(studentFields.querySelectorAll("input, select")).forEach(el => el.disabled = false);
+            } else if (roleValue === 1 || roleValue === 2) {  // Lecturer or Admin
+                staffFields.style.display = "block";
+                Array.from(staffFields.querySelectorAll("input, select")).forEach(el => el.disabled = false);
+
+                if (roleValue === 1) {  // Lecturer
+                    committeeFields.style.display = "block";
+                    Array.from(committeeFields.querySelectorAll("select")).forEach(el => el.disabled = false);
+
+                    // If LecturerIsCommittee is true, show course fields
+                    const lecturerIsCommittee = document.getElementById("LecturerIsCommittee");
+                    if (lecturerIsCommittee && lecturerIsCommittee.value === "true") {
+                        courseFields.style.display = "block";
+                    }
+                }
+            }
+        }
+
+        function confirmEditAction(actionType) {
+            let msg = actionType === "save"
+                ? "Are you sure you want to save changes?"
+                : "Are you sure you want to reset the form?";
+
+            document.getElementById("editConfirmModalBody").textContent = msg;
+
+            const confirmBtn = document.getElementById("editConfirmSubmitBtn");
+            confirmBtn.onclick = () => {
+                if (actionType === "reset") {
+                    document.getElementById("formAuthentication").reset();
+                } else {
+                    document.getElementById("formAuthentication").submit();
+                }
+
+                bootstrap.Modal.getInstance(document.getElementById('editConfirmModal')).hide();
+            };
+
+            new bootstrap.Modal(document.getElementById('editConfirmModal')).show();
+        }
+    </script>
+}

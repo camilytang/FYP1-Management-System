@@ -1,0 +1,181 @@
+@model FYP1.ViewModels.ProposalApprovalViewModel
+@using FYP1.Models.Enums
+
+@{
+    ViewData["Title"] = "Proposal Details";
+}
+
+<!-- Breadcrumb -->
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Lecturer")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Proposal", "Supervisor")" class="text-primary">Supervisee Proposals</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Proposal Approval</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="card">
+    <!-- Display Student Info -->
+    <div class="card-header">
+        <h5 class="mb-0">Student Information</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-bordered">
+            <tr><th>Student Name</th><td>@Model.Student?.StudentName</td></tr>
+            <tr><th>Matric No</th><td>@Model.Student?.StudentMatricsNo</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- Proposal Details -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0">Proposal Details</h5>
+    </div>
+    <div class="card-body">
+        @if (!string.IsNullOrEmpty(Model.UploadedProposalFilePath))
+        {
+            <!-- Display Uploaded File -->
+            <div class="mb-4">
+                <table class="table table-bordered">
+                    <tr>
+                        <th>Title</th>
+                        <td>@Model.ProposalTitle</td>
+                    </tr>
+                    <tr>
+                        <th>Domain</th>
+                        <td>@Model.Domain?.DomainName</td>
+                    </tr>
+                    <tr>
+                        <th>Uploaded On</th>
+                        <td>@Model.ProposalDateTime?.ToString("dd/MM/yyyy hh:mm tt")</td>
+                    </tr>
+                    <tr>
+                        <th>Download File</th>
+                        <td>
+                            <a href="@Url.Content("~/" + Model.UploadedProposalFilePath)" target="_blank" class="btn btn-outline-secondary">
+                                <i class="ri-download-line me-1"></i> Download Proposal File
+                            </a>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        }
+        else
+        {
+            <!-- Display Proposal Details in Table -->
+            <table class="table table-bordered">
+                <tr><th>Title</th><td>@Model.ProposalTitle</td></tr>
+                <tr><th>Domain</th><td>@Model.Domain?.DomainName</td></tr>
+                <tr><th>Idea</th><td>@Model.ProposalIdea</td></tr>
+                <tr><th>Problem Background</th><td>@Model.ProposalProbBg</td></tr>
+                <tr><th>Objectives</th><td>@Model.ProposalObjectives</td></tr>
+                <tr><th>Scopes</th><td>@Model.ProposalScopes</td></tr>
+                <tr><th>Software</th><td>@Model.ProposalSoftware</td></tr>
+                <tr><th>Hardware</th><td>@Model.ProposalHardware</td></tr>
+                <tr><th>Technology</th><td>@Model.ProposalTechnology</td></tr>
+                <tr><th>Network</th><td>@Model.ProposalNetwork</td></tr>
+                <tr><th>Security</th><td>@Model.ProposalSecurity</td></tr>
+                <tr><th>Project Area</th><td>@Model.ProposalProjArea</td></tr>
+                <tr><th>Submitted On</th><td>@Model.ProposalDateTime?.ToString("dd/MM/yyyy hh:mm tt")</td></tr>
+            </table>
+        }
+    </div>
+</div>
+
+<!-- Supervisor Feedback Section -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0">Your Feedback</h5>
+    </div>
+
+    <div class="card-body">
+        <form method="post" action="@Url.Action("ProposalApproval", "Supervisor", new { id = Model.ProposalId })" id="formAuthentication">
+            @Html.AntiForgeryToken()
+
+            <!-- Approval Status -->
+            <div class="col-md-12">
+                <div class="form-floating form-floating-outline mb-5">
+                    <select asp-for="SupervisorApprovalStatus" class="form-control">
+                        <option value="" disabled selected>--- Select Status ---</option>
+                        @foreach (ApprovalStatus status in Enum.GetValues(typeof(ApprovalStatus)))
+                        {
+                            if (status == ApprovalStatus.Pending) continue;
+
+                            <option value="@status">@status</option>
+                        }
+                    </select>
+                    <label asp-for="SupervisorApprovalStatus"></label>
+                    <span asp-validation-for="SupervisorApprovalStatus" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Supervisor Comment -->
+            <div class="col-md-12">
+                <div class="form-floating form-floating-outline mb-5">
+                    <textarea asp-for="SupervisorComment" class="form-control" placeholder="Comment" rows="6"></textarea>
+                    <label asp-for="SupervisorComment"></label>
+                    <span asp-validation-for="SupervisorComment" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Hidden Input to Track Action -->
+            <input type="hidden" name="action" id="fillFormSvAction" value="" />
+
+            <!-- Save and Reset Buttons -->
+            <div class="mt-4 d-flex justify-content-end">
+                <button type="button" class="btn btn-outline-secondary me-3" onclick="confirmProposalAction('reset')">Reset</button>
+                <button type="button" class="btn btn-primary" onclick="confirmProposalAction('save')">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Please Confirm</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="confirmModalBody">Are you sure?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmSubmitBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script>
+        function confirmProposalAction(actionType) {
+            const msg = actionType === 'save'
+                ? "Are you sure you want to save the proposal form?"
+                : "Are you sure you want to reset the form?";
+
+            document.getElementById("confirmModalBody").textContent = msg;
+
+            const confirmBtn = document.getElementById("confirmSubmitBtn");
+            confirmBtn.onclick = function () {
+                const form = document.getElementById("formAuthentication");
+                if (actionType === 'reset') {
+                    form.reset();
+                } else {
+                    document.getElementById("fillFormSvAction").value = actionType;
+                    form.submit();  // This will submit the form
+                }
+
+                bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+            };
+
+            new bootstrap.Modal(document.getElementById('confirmModal')).show();
+        }
+    </script>
+}

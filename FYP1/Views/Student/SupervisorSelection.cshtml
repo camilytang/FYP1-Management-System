@@ -1,0 +1,227 @@
+@model FYP1.ViewModels.SupervisorSelectionViewModel
+@using FYP1.Models.Enums
+
+@{
+    ViewData["Title"] = "Select Your Supervisor";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    TempData.Remove("SuccessMessage");
+}
+
+<!-- Breadcrumb -->
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Student")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Supervisor Selection</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Select Your Supervisor</h5>
+        <a asp-controller="Student" asp-action="SupervisorSelectionHistory" class="btn btn-primary">Selection History</a>
+    </div>
+
+    <div class="card-body">
+    @if (Model.HasSelectedSupervisor)
+    {
+        @if (Model.SupervisorApprovalStatus == ApprovalStatus.Pending)
+        {
+            <div class="alert alert-info">
+                You’ve already selected a supervisor. Your selection is under review.
+            </div>
+
+            <div class="table-responsive text-nowrap">
+                <table class="table table-hover" style="pointer-events: none; opacity: 0.5;">
+                    <thead>
+                        <tr>
+                            <th>Staff No.</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Tel No.</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="table-border-bottom-0">
+                        @if (!Model.Lecturers.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    <i class="ri-error-warning-line me-2"></i>
+                                    No lecturers found.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var item in Model.Lecturers)
+                            {
+                                <tr>
+                                    <td>@item.StaffNo</td>
+                                    <td>@item.StaffName</td>
+                                    <td>@item.StaffEmail</td>
+                                    <td>@item.StaffTelNo</td>
+                                    <td><span class="text-muted">Selection locked</span></td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else if (Model.SupervisorApprovalStatus == ApprovalStatus.Approved)
+        {
+            <div class="alert alert-success">
+                Your selection has been approved. Click on your selection history for further actions.
+            </div>
+
+            <div class="table-responsive text-nowrap">
+                <table class="table table-hover" style="pointer-events: none; opacity: 0.5;">
+                    <thead>
+                        <tr>
+                            <th>Staff No.</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Tel No.</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="table-border-bottom-0">
+                        @if (!Model.Lecturers.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    <i class="ri-error-warning-line me-2"></i>
+                                    No lecturers found.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var item in Model.Lecturers)
+                            {
+                                <tr>
+                                    <td>@item.StaffNo</td>
+                                    <td>@item.StaffName</td>
+                                    <td>@item.StaffEmail</td>
+                                    <td>@item.StaffTelNo</td>
+                                    <td><span class="text-muted">Selection locked</span></td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            You haven't selected a supervisor yet.
+        </div>
+
+        <div class="table-responsive text-nowrap">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Staff No.</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Tel No.</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="table-border-bottom-0">
+                    @if (!Model.Lecturers.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                <i class="ri-error-warning-line me-2"></i>
+                                No lecturers found.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model.Lecturers)
+                        {
+                            <tr>
+                                <td>@item.StaffNo</td>
+                                <td>@item.StaffName</td>
+                                <td>@item.StaffEmail</td>
+                                <td>@item.StaffTelNo</td>
+                                <td>
+                                    <div class="dropdown">
+                                        <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                                            <i class="ri-more-2-line"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li>
+                                                <a href="#" class="dropdown-item select-supervisor" data-id="@item.StaffId" data-name="@item.StaffName">
+                                                    <i class="ri-check-line me-1"></i> Select this lecturer as your supervisor
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="supervisorConfirmModal" tabindex="-1" aria-labelledby="supervisorConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="supervisorConfirmModalLabel">Confirm Your Supervisor Selection</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to select <span id="selected-supervisor-name"></span> as your supervisor? This cannot be changed.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirm-selection">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        document.querySelectorAll('.select-supervisor').forEach(function (el) {
+            el.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                var lecturerId = this.getAttribute('data-id');
+                var lecturerName = this.getAttribute('data-name');
+
+                document.getElementById('selected-supervisor-name').textContent = lecturerName;
+                sessionStorage.setItem("selectedLecturerId", lecturerId);
+
+                $('#supervisorConfirmModal').modal('show');
+            });
+        });
+
+        document.getElementById('confirm-selection').addEventListener('click', function () {
+            var lecturerId = sessionStorage.getItem("selectedLecturerId");
+            window.location.href = '/Student/SupervisorSelection/' + lecturerId;
+        });
+    </script>
+}

@@ -1,0 +1,178 @@
+@model FYP1.ViewModels.EvaluatorProposalViewModel
+
+@{
+    ViewData["Title"] = "Proposal & Evaluator Details";
+}
+
+<!-- Breadcrumb -->
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Lecturer")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Proposal", "Evaluator")" class="text-primary">Assign Evaluators</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Proposal Details</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Proposal Details</h5>
+        <a asp-controller="Evaluator" asp-action="ProposalEvaluate" asp-route-id="@Model.ProposalId" class="btn btn-primary">
+            <i class="ri-pencil-line me-1"></i> Evaluate Proposal
+        </a>
+    </div>
+
+    <div class="card-body">
+        <div class="row">
+            <!-- Student Info -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Student Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Name</th>
+                                <td>@Model.StudentName</td>
+                            </tr>
+                            <tr>
+                                <th>Matrics No.</th>
+                                <td>@Model.StudentMatricsNo</td>
+                            </tr>
+                            <tr>
+                                <th>Email</th>
+                                <td>@Model.StudentEmail</td>
+                            </tr>
+                            <tr>
+                                <th>Telephone No</th>
+                                <td>@Model.StudentTelNo</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Supervisor Info -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Supervisor Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Name</th>
+                                <td>@Model.SupervisorName</td>
+                            </tr>
+                            <tr>
+                                <th>Staff No.</th>
+                                <td>@Model.SupervisorStaffNo</td>
+                            </tr>
+                            <tr>
+                                <th>Email</th>
+                                <td>@Model.SupervisorEmail</td>
+                            </tr>
+                            <tr>
+                                <th>Telephone No</th>
+                                <td>@Model.SupervisorTelNo</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Proposal Info -->
+        <div class="card mb-4">
+            <div class="card-header"><h5>Proposal Information</h5></div>
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(Model.UploadedProposalFilePath))
+                {
+                    <table class="table table-bordered">
+                        <tr><th>Title</th><td>@Model.ProposalTitle</td></tr>
+                        <tr><th>Domain</th><td>@Model.DomainName</td></tr>
+                        <tr><th>Uploaded On</th><td>@Model.ProposalDateTime?.ToString("dd/MM/yyyy hh:mm tt")</td></tr>
+                        <tr>
+                            <th>File</th>
+                            <td>
+                                <a href="@Url.Content("~/" + Model.UploadedProposalFilePath)" target="_blank" class="btn btn-outline-secondary">
+                                    <i class="ri-download-line me-1"></i> Download Proposal File
+                                </a>
+                            </td>
+                        </tr>
+                    </table>
+                }
+                else
+                {
+                    <table class="table table-bordered">
+                        <tr><th>Title</th><td>@Model.ProposalTitle</td></tr>
+                        <tr><th>Domain</th><td>@Model.DomainName</td></tr>
+                        <tr><th>Idea</th><td>@Model.ProposalIdea</td></tr>
+                        <tr><th>Problem Background</th><td>@Model.ProposalProbBg</td></tr>
+                        <tr><th>Objectives</th><td>@Model.ProposalObjectives</td></tr>
+                        <tr><th>Scopes</th><td>@Model.ProposalScopes</td></tr>
+                        <tr><th>Software</th><td>@Model.ProposalSoftware</td></tr>
+                        <tr><th>Hardware</th><td>@Model.ProposalHardware</td></tr>
+                        <tr><th>Technology</th><td>@Model.ProposalTechnology</td></tr>
+                        <tr><th>Network</th><td>@Model.ProposalNetwork</td></tr>
+                        <tr><th>Security</th><td>@Model.ProposalSecurity</td></tr>
+                        <tr><th>Project Area</th><td>@Model.ProposalProjArea</td></tr>
+                        <tr><th>Submitted On</th><td>@Model.ProposalDateTime?.ToString("dd/MM/yyyy hh:mm tt")</td></tr>
+                    </table>
+                }
+            </div>
+        </div>
+
+        <!-- Evaluator Info -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Your Evaluation</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <!-- Comment Row -->
+                    <tr>
+                        <th>Your Comment</th>
+                        <td>
+                            @if (!string.IsNullOrEmpty(Model.EvaluatorComment))
+                            {
+                                <p>@Model.EvaluatorComment</p>
+                            }
+                            else
+                            {
+                                <span class="text-muted">No comment yet.</span>
+                            }
+                        </td>
+                    </tr>
+
+                    <!-- Status Row -->
+                    <tr>
+                        <th>Your Status</th>
+                        <td>
+                            @if (Model.EvaluatorStatus != null)
+                            {
+                                <span class="badge rounded-pill
+                            @(Model.EvaluatorStatus == FYP1.Models.Enums.ProposalStatus.Accepted ? "bg-label-success" :
+                            Model.EvaluatorStatus == FYP1.Models.Enums.ProposalStatus.AcceptedWithConditions ? "bg-label-info" :
+                            Model.EvaluatorStatus == FYP1.Models.Enums.ProposalStatus.Rejected ? "bg-label-danger" : "bg-label-warning")">
+                                    @Model.EvaluatorStatus
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">No status yet.</span>
+                            }
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>

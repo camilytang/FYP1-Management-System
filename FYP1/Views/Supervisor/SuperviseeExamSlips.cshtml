@@ -1,0 +1,91 @@
+@model FYP1.Models.Student
+
+@{
+    ViewData["Title"] = "Student Profile and Examination Slips";
+}
+
+<!-- Breadcrumb -->
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Lecturer")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Supervisees", "Supervisor")" class="text-primary">Supervisee List</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Supervisee Profile</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Student Profile</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-bordered">
+            <tr><th>Name</th><td>@Model.StudentName</td></tr>
+            <tr><th>IC No</th><td>@Model.StudentIcNo</td></tr>
+            <tr><th>Email</th><td>@Model.StudentEmail</td></tr>
+            <tr><th>Phone Number</th><td>@Model.StudentTelNo</td></tr>
+            <tr><th>Matric No</th><td>@Model.StudentMatricsNo</td></tr>
+            <tr><th>Current Year</th><td>@Model.StudentCurrentYear</td></tr>
+            <tr><th>Current Semester</th><td>@Model.StudentCurrentSemester</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- Exam Slips Section -->
+<div class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Examination Slips</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Year</th>
+                    <th>Semester</th>
+                    <th>Exam Slip</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var year in Enumerable.Range(1, (Model.StudentCurrentYear ?? 1) - 1))
+                {
+                    @foreach (var semester in new[] { 1, 2 })
+                    {
+                        <tr>
+                            <!-- Display Year -->
+                            <td>Year @year</td>
+
+                            <!-- Display Semester -->
+                            <td>Semester @semester</td>
+
+                            <!-- Display Exam Slip -->
+                            <td>
+                                @if (Model.ExamSlips != null && Model.ExamSlips.Any(es => es.SlipYear == year && es.SlipSemester == semester))
+                                {
+                                    var slip = Model.ExamSlips.FirstOrDefault(es => es.SlipYear == year && es.SlipSemester == semester);
+                                    @if (slip != null && (slip.SlipPath.EndsWith(".png") || slip.SlipPath.EndsWith(".jpg") || slip.SlipPath.EndsWith(".jpeg") || slip.SlipPath.EndsWith(".gif")))
+                                    {
+                                        <div>
+                                            <!-- Display the uploaded image -->
+                                            <img src="@Url.Content("~/" + slip.SlipPath)" alt="Exam Slip" class="img-fluid" style="max-width: 450px; max-height: 450px;" />
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No image slip available</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No slip available</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

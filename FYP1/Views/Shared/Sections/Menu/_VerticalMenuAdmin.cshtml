@@ -1,0 +1,95 @@
+@{
+    TempData.Keep();
+    string? currentPage = ViewContext.HttpContext.Request.Path;
+}
+
+<!-- Menu -->
+@* ! Do this simple *@
+<aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+
+    @* ! Hide app brand if navbar-full *@
+    <div class='app-brand demo @((@ViewData["navbarFull"] != null && Convert.ToBoolean(@ViewData["navbarFull"])) ? "d-xl-none" : "")' style="display: flex; justify-content: center; align-items: center; width: 100%;">
+        <a asp-controller="Admin" asp-action="Index" class="app-brand-link">
+            <!-- Displaying the logo with fixed width and height -->
+            <img src="@Url.Content("~/files/static/FYP1 Logo.png")" alt="FYP1 Logo" class="app-brand-logo demo me-1" width="110" height="35" />
+        </a>
+
+        <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
+            <i class="menu-toggle-icon d-xl-block align-middle"></i>
+        </a>
+    </div>
+
+
+    <div class="menu-inner-shadow"></div>
+
+    @* ! Full version menu-items *@
+    <ul class="menu-inner py-1">
+        <!-- Dashboard -->
+        <li class='menu-item@(currentPage.EndsWith("/") || currentPage.StartsWith("/Admin/Index") ? " active open" : "")'>
+            <a href="@Url.Action("Index", "Admin")" class="menu-link">
+                <i class="menu-icon tf-icons ri-home-smile-line"></i>
+                <div>Home</div>
+            </a>
+        </li>
+
+        <!-- Programs -->
+        <li class='menu-item@(currentPage.StartsWith("/Admin/AcadProgram") ? " active open" : "")'>
+            <a href="@Url.Action("AcadPrograms", "Admin")" class="menu-link">
+                <i class="menu-icon tf-icons ri-book-2-line"></i>
+                <div>Academic Programs</div>
+            </a>
+        </li>
+
+        @* <!-- Lecturers --> *@
+        @* <li class='menu-item@(currentPage.StartsWith("/Admin/Lecturers") ? " active open" : "")'> *@
+        @*     <a href="@Url.Action("Lecturers", "Admin")" class="menu-link"> *@
+        @*         <i class='menu-icon tf-icons ri-group-line'></i> *@
+        @*         <div>Lecturers</div> *@
+        @*     </a> *@
+        @* </li> *@
+
+        <!-- Committee Members -->
+        <li class='menu-item@(currentPage.StartsWith("/Admin/Committee") ? " active open" : "")'>
+            <a href="@Url.Action("Committee", "Admin")" class="menu-link">
+                <i class='menu-icon tf-icons ri-group-3-line'></i>
+                <div>Committee Members</div>
+            </a>
+        </li>
+
+        @* <!-- User Admissions --> *@
+        @* <li class='menu-item@(currentPage.StartsWith("/Admin/UserAdmission") ? " active open" : "")'> *@
+        @*     <a href="@Url.Action("UserAdmission", "Admin")" class="menu-link"> *@
+        @*         <i class='menu-icon tf-icons ri-user-add-line'></i> *@
+        @*         <div>User Admission</div> *@
+        @*     </a> *@
+        @* </li> *@
+
+        <li class='menu-item'>
+            <a href="javascript:void(0);" class="menu-link menu-toggle">
+                <i class='menu-icon tf-icons ri-user-add-line'></i>
+                <div>User Administration</div>
+            </a>
+
+            <ul class="menu-sub">
+
+                <!-- User Admission menu item -->
+                <li class='menu-item@(currentPage.StartsWith("/Admin/UserAdmission") ? " active open" : "")'>
+                    <a href="@Url.Action("UserAdmission", "Admin")" class="menu-link">
+                        <div>User Admission</div>
+                    </a>
+                </li>
+
+                <!-- User Management menu item -->
+                <li class='menu-item@(currentPage.StartsWith("/Admin/UserManagement") ? " active open" : "")'>
+                    <a href="@Url.Action("UserManagement", "Admin")" class="menu-link">
+                        <div>User Management</div>
+                    </a>
+                </li>
+            </ul>
+        </li>
+
+
+    </ul>
+
+</aside>
+<!-- / Menu -->

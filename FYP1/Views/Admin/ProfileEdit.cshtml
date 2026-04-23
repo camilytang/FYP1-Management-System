@@ -1,0 +1,155 @@
+@model FYP1.ViewModels.StaffProfileViewModel
+
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<!-- Success Message -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    TempData.Remove("SuccessMessage");
+}
+
+<!-- Breadcrumb -->
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Admin")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Admin")" class="text-primary">Profile</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Edit Profile</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+
+<div class="row">
+    <div class="col-xl">
+        <div class="card mb-6">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Edit Profile</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="ProfileEdit" method="post" id="formStaffProfileEdit">
+                    <input type="hidden" asp-for="StaffId" />
+
+                    <!-- Staff Name -->
+                    <div class="form-floating form-floating-outline mb-6">
+                        <input asp-for="StaffName" class="form-control" placeholder="Full Name" />
+                        <label asp-for="StaffName">Full Name</label>
+                        <span asp-validation-for="StaffName" class="text-danger"></span>
+                    </div>
+
+                    <!-- IC No -->
+                    <div class="form-floating form-floating-outline mb-6">
+                        <input asp-for="StaffIcNo" class="form-control" placeholder="IC No" />
+                        <label asp-for="StaffIcNo">IC No</label>
+                        <span asp-validation-for="StaffIcNo" class="text-danger"></span>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="form-floating form-floating-outline mb-6">
+                        <input asp-for="StaffEmail" class="form-control" placeholder="Email" />
+                        <label asp-for="StaffEmail">Email</label>
+                        <span asp-validation-for="StaffEmail" class="text-danger"></span>
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="form-floating form-floating-outline mb-6">
+                        <input asp-for="StaffTelNo" class="form-control" placeholder="Tel No" />
+                        <label asp-for="StaffTelNo">Phone Number</label>
+                        <span asp-validation-for="StaffTelNo" class="text-danger"></span>
+                    </div>
+
+                    <!-- Staff No -->
+                    <div class="form-floating form-floating-outline mb-6">
+                        <input asp-for="StaffNo" class="form-control" placeholder="Staff No" />
+                        <label asp-for="StaffNo">Staff No</label>
+                        <span asp-validation-for="StaffNo" class="text-danger"></span>
+                    </div>
+
+                    <!-- New Password -->
+                    <div class="form-floating form-floating-outline mb-6">
+                        <input asp-for="NewPassword" type="password" class="form-control" placeholder="Leave blank if no changes" />
+                        <label asp-for="NewPassword">New Password</label>
+                        <span asp-validation-for="NewPassword" class="text-danger"></span>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="form-floating form-floating-outline mb-6">
+                        <input asp-for="ConfirmNewPassword" type="password" class="form-control" placeholder="Confirm Password" />
+                        <label asp-for="ConfirmNewPassword">Confirm New Password</label>
+                        <span asp-validation-for="ConfirmNewPassword" class="text-danger"></span>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex justify-content-end">
+                        <button type="button" class="btn btn-outline-secondary me-3" onclick="confirmAction('reset')">Reset</button>
+                        <button type="button" class="btn btn-primary" onclick="confirmAction('save')">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Please Confirm</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="confirmModalBody">Are you sure?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmSubmitBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        function confirmAction(actionType) {
+            let msg = "";
+            switch (actionType) {
+                case "save":
+                    msg = "Are you sure you want to save the changes?";
+                    break;
+                case "reset":
+                    msg = "Are you sure you want to reset the form?";
+                    break;
+            }
+
+            document.getElementById("confirmModalBody").textContent = msg;
+
+            const confirmBtn = document.getElementById("confirmSubmitBtn");
+            confirmBtn.onclick = () => {
+                if (actionType === "reset") {
+                    document.getElementById("formStaffProfileEdit").reset(); // Reset form
+                } else {
+                    document.getElementById("formStaffProfileEdit").submit(); // Submit form
+                }
+                bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+            };
+
+            new bootstrap.Modal(document.getElementById('confirmModal')).show();
+        }
+
+        // Auto close success alerts after 5 seconds
+        window.setTimeout(function() {
+          var alert = document.querySelector('.alert-success');
+          if (alert) {
+            var bsAlert = bootstrap.Alert.getInstance(alert) || new bootstrap.Alert(alert);
+            bsAlert.close();
+          }
+        }, 5000);
+    </script>
+}

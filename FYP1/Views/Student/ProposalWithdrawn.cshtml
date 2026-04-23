@@ -1,0 +1,181 @@
+@model List<FYP1.Models.Proposal>
+@using FYP1.Models.Enums
+
+@{
+    ViewData["Title"] = "Withdrawn Proposals";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    TempData.Remove("SuccessMessage");
+}
+
+<!-- Breadcrumb -->
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Student")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Proposal", "Student")" class="text-primary">Proposal</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Withdrawn Proposals List</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Withdrawn Proposals</h5>
+    </div>
+
+    <!-- Filter and Search Form -->
+    <div class="card-body">
+        <form method="get" asp-action="ProposalWithdrawn" role="search" class="d-flex" style="width: 100%;">
+            <div class="d-flex align-items-center rounded-pill border overflow-hidden" style="border-color: #ced4da; width: 100%;">
+                <!-- Dropdown for Supervisor Approval Status -->
+                <select name="supervisorApprovalStatusFilter" class="form-control border-0 rounded-0" style="max-width: 150px; box-shadow: none; height: 45px; font-size: 1rem; background-color: transparent !important;">
+                    <option value="" selected="@(string.IsNullOrEmpty(ViewBag.SupervisorApprovalStatusFilter?.ToString()) ? "selected" : null)">All Statuses</option>
+                    <option value="Pending" selected="@(ViewBag.SupervisorApprovalStatusFilter?.ToLower() == "pending" ? "selected" : null)">Pending</option>
+                    <option value="Approved" selected="@(ViewBag.SupervisorApprovalStatusFilter?.ToLower() == "approved" ? "selected" : null)">Approved</option>
+                    <option value="Rejected" selected="@(ViewBag.SupervisorApprovalStatusFilter?.ToLower() == "rejected" ? "selected" : null)">Rejected</option>
+                </select>
+
+                <!-- Separator line -->
+                <div style="width: 1px; background-color: #999; height: 30px; margin: 0 8px;"></div>
+
+                <!-- Search input -->
+                <input type="search" name="searchTerm" placeholder="Search Withdrawn Proposals..." value="@(ViewBag.SearchTerm ?? "")" aria-label="Search" class="form-control border-0 rounded-0 flex-grow-1" style="box-shadow: none; height: 45px; font-size: 1rem; background-color: transparent !important;">
+
+                <!-- Search button -->
+                <button type="submit" class="btn rounded-pill ml-2 d-flex align-items-center justify-content-center" aria-label="Search" style="height: 50px; padding: 0 1.25rem; background-color: #8c57ff; border: none; color: white;" data-bs-toggle="tooltip" data-bs-placement="top" title="Click to search">
+                    <i class="ri-search-line" style="font-size: 1.2rem;"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive text-nowrap">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Supervisor Comment</th>
+                    <th>Supervisor Approval Status</th>
+                    <th>Submitted On</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody class="table-border-bottom-0">
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            <i class="ri-error-warning-line me-2"></i>
+                            No withdrawn proposals found.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.ProposalTitle</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.ProposalSvComment) ? "No comments yet" : item.ProposalSvComment)</td>
+                            <td>
+                                @{
+                                    string badgeColor = item.SupervisorApprovalStatus switch
+                                    {
+                                        ApprovalStatus.Pending => "bg-label-warning",
+                                        ApprovalStatus.Approved => "bg-label-success",
+                                        ApprovalStatus.Rejected => "bg-label-danger",
+                                        _ => "bg-label-secondary"
+                                    };
+                                }
+                                <span class="badge rounded-pill @badgeColor me-1">
+                                    @item.SupervisorApprovalStatus.ToString()
+                                </span>
+                            </td>
+                            <td>
+                                @item.ProposalDateTime?.ToString("dd/MM/yyyy hh:mm tt")
+                            </td>
+                            <td>
+                                <div class="dropdown">
+                                    <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                                        <i class="ri-more-2-line"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li>
+                                            <a asp-controller="Student" asp-action="ProposalView" asp-route-id="@item.ProposalId" class="dropdown-item">
+                                                <i class="ri-eye-line me-1"></i> View Details
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#" class="dropdown-item proposal-status-toggle"
+                                               data-id="@item.ProposalId"
+                                               data-action="recover">
+                                                <i class="ri-reply-line me-1"></i> Recover
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="proposalStatusModal" tabindex="-1" aria-labelledby="proposalStatusModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form id="proposalStatusForm" method="post" action="">
+            <input type="hidden" id="proposalIdInput" name="id" />
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="proposalStatusModalLabel">Please Confirm</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="proposalStatusModalBody"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Confirm</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        var proposalStatusModal = new bootstrap.Modal(document.getElementById('proposalStatusModal'));
+        var proposalStatusForm = document.getElementById('proposalStatusForm');
+        var proposalStatusModalBody = document.getElementById('proposalStatusModalBody');
+        var proposalIdInput = document.getElementById('proposalIdInput');
+
+        document.querySelectorAll('.proposal-status-toggle').forEach(function (el) {
+            el.addEventListener('click', function (e) {
+                e.preventDefault();
+                const proposalId = this.getAttribute('data-id');
+                const action = this.getAttribute('data-action');
+                proposalIdInput.value = proposalId;
+
+                let message = "", formAction = "";
+                if (action === "recover") {
+                    message = "Are you sure you want to recover this proposal?";
+                    formAction = "/Student/ProposalRecover";
+                }
+
+                proposalStatusForm.action = formAction;
+                proposalStatusModalBody.textContent = message;
+                proposalStatusModal.show();
+            });
+        });
+    </script>
+}

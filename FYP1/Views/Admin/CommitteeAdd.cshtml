@@ -1,0 +1,139 @@
+@model FYP1.ViewModels.CommitteeViewModel
+
+@{
+    ViewData["Title"] = "Add Committee Members";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    TempData.Remove("SuccessMessage");
+}
+
+<!-- Breadcrumb -->
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Admin")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Committee", "Admin")" class="text-primary">Committee Members List</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Add Committee Member</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl">
+        <div class="card mb-6">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Add Committee Members</h5>
+            </div>
+            <div class="card-body">
+                <form asp-controller="AdminCommittee" asp-action="CommitteeAdd" method="post" id="formCommitteeAdd">
+                    <!-- Lecturer Dropdown -->
+                    <div class="form-floating form-floating-outline mb-6">
+                        <select name="SelectedLecturerId" class="form-select" asp-for="SelectedLecturerId" required>
+                            <option value="" disabled selected>Select Lecturer</option>
+                            @foreach (var lecturer in Model.Lecturers)
+                            {
+                                var isSelected = lecturer.Value == Model.SelectedLecturerId.ToString();
+                                <option value="@lecturer.Value" selected="@(isSelected ? "selected" : null)">
+                                    @lecturer.Text
+                                </option>
+                            }
+                        </select>
+                        <label for="SelectedLecturerId">Lecturer</label>
+                        <span asp-validation-for="SelectedLecturerId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Academic Program Dropdown -->
+                    <div class="form-floating form-floating-outline mb-6">
+                        <select name="SelectedProgramId" class="form-select" asp-for="AcadProgramId" required>
+                            <option value="" disabled selected>--- Select Academic Program ---</option>
+                            @foreach (var program in Model.Programs)
+                            {
+                                var isSelected = program.Value == Model.SelectedProgramId.ToString();
+                                <option value="@program.Value" selected="@(isSelected ? "selected" : null)">
+                                    @program.Text
+                                </option>
+                            }
+                        </select>
+                        <label for="SelectedProgramId">Academic Program</label>
+                        <span asp-validation-for="AcadProgramId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Hidden Action Input -->
+                    <input type="hidden" name="action" id="committeeAddAction" value="" />
+
+                    <!-- Buttons-->
+                    <div class="mt-6 d-flex justify-content-between align-items-center">
+                        <div>
+                            <button type="button" class="btn btn-secondary" onclick="confirmAction('save_add_another')">Save and Add Another</button>
+                        </div>
+                        <div class="ms-auto">
+                            <button type="button" class="btn btn-outline-secondary" onclick="confirmAction('reset')">Reset</button>
+                            <button type="button" class="btn btn-primary ms-3" onclick="confirmAction('save')">Save and Finish</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmSubmitModal" tabindex="-1" aria-labelledby="confirmSubmitModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmSubmitModalLabel">Please Confirm</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="confirmModalBody">Are you sure?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmSubmitBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script>
+        function confirmAction(actionType) {
+            let msg = "";
+            switch (actionType) {
+                case "save":
+                    msg = "Are you sure you want to save and finish?";
+                    break;
+                case "save_add_another":
+                    msg = "Are you sure you want to save and add another?";
+                    break;
+                case "reset":
+                    msg = "Are you sure you want to reset the form?";
+                    break;
+            }
+
+            document.getElementById("confirmModalBody").textContent = msg;
+
+            const confirmBtn = document.getElementById("confirmSubmitBtn");
+            confirmBtn.onclick = () => {
+                if (actionType === "reset") {
+                    document.getElementById("formCommitteeAdd").reset();
+                } else {
+                    document.querySelector("input[name='action']").value = actionType;
+                    document.getElementById("formCommitteeAdd").submit();
+                }
+
+                bootstrap.Modal.getInstance(document.getElementById('confirmSubmitModal')).hide();
+            };
+
+            new bootstrap.Modal(document.getElementById('confirmSubmitModal')).show();
+        }
+    </script>
+}

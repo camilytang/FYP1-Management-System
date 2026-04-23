@@ -1,0 +1,153 @@
+@model List<FYP1.ViewModels.EvaluatorProposalViewModel>
+
+@{
+    ViewData["Title"] = "Assigned Proposals";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    TempData.Remove("SuccessMessage");
+}
+
+<!-- Breadcrumb -->
+<div class="card mb-3" style="width: 100%; padding-top: 5px; padding-bottom: 5px; padding-left: 10px;">
+    <div class="card-body p-2">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Lecturer")" class="text-primary">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Assigned Proposals List</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Assigned Proposals</h5>
+    </div>
+
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <!-- Filter and search form -->
+            <form method="get" asp-action="Index" role="search" class="d-flex" style="width: 100%;">
+                <div class="d-flex align-items-center rounded-pill border overflow-hidden" style="border-color: #ced4da; width: 100%;">
+
+                    <!-- Dropdown filter -->
+                    <select name="statusFilter" class="form-control border-0 rounded-0" style="max-width: 150px;">
+                        @foreach (var status in new[] { "", "Pending", "Accepted", "AcceptedWithConditions", "Rejected" })
+                        {
+                            var isSelected = ViewBag.StatusFilter == null && status == "" ||
+                            ViewBag.StatusFilter?.ToString() == status;
+
+                            <option value="@status" selected="@(isSelected ? "selected" : null)">
+                                @(status == "" ? "All Status" :
+                                    status == "AcceptedWithConditions" ? "Accepted with Conditions" :
+                                    status)
+                            </option>
+                        }
+                    </select>
+
+
+                    <!-- Separator line -->
+                    <div style="width: 1px; background-color: #999; height: 30px; margin: 0 8px;"></div>
+
+                    <!-- Search input -->
+                    <input type="search" name="searchTerm" placeholder="What are you looking for ...?" value="@(ViewBag.SearchTerm ?? "")" aria-label="Search" class="form-control border-0 rounded-0 flex-grow-1" style="box-shadow: none; height: 45px; font-size: 1rem; background-color: transparent !important;">
+
+                    <!-- Search button with Light Blue -->
+                    <button type="submit" class="btn rounded-pill ml-2 d-flex align-items-center justify-content-center" aria-label="Search" style="height: 50px; padding: 0 1.25rem; background-color: #8c57ff; border: none; color: white;" data-bs-toggle="tooltip" data-bs-placement="top" title="Click to search">
+                        <i class="ri-search-line" style="font-size: 1.2rem;"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Table with proposals -->
+        <div class="table-responsive text-nowrap">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Proposal Title</th>
+                        <th>Other Evaluator</th>
+                        <th>Other Evaluator's Comment</th>
+                        <th>Other Evaluator's Status</th>
+                        <th>Your Comment</th>
+                        <th>Your Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="table-border-bottom-0">
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="ri-error-warning-line me-2"></i>
+                                No proposals found.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <i class="ri-book-line ri-22px text-primary me-4"></i>
+                                    <span>@item.ProposalTitle</span>
+                                </td>
+                                <td>@item.OtherEvaluatorName</td>
+                                <td>@item.OtherEvaluatorComment</td>
+                                <td>
+                                    <span class="badge rounded-pill @(item.OtherEvaluatorStatus == FYP1.Models.Enums.ProposalStatus.Accepted ? "bg-label-success" :
+                                      item.OtherEvaluatorStatus == FYP1.Models.Enums.ProposalStatus.AcceptedWithConditions ? "bg-label-info" :
+                                      item.OtherEvaluatorStatus == FYP1.Models.Enums.ProposalStatus.Rejected ? "bg-label-danger" : "bg-label-warning")">
+                                        @item.OtherEvaluatorStatus
+                                    </span>
+                                </td>
+                                <td>@item.EvaluatorComment</td>
+                                <td>
+                                    <span class="badge rounded-pill @(item.EvaluatorStatus == FYP1.Models.Enums.ProposalStatus.Accepted ? "bg-label-success" :
+                                      item.EvaluatorStatus == FYP1.Models.Enums.ProposalStatus.AcceptedWithConditions ? "bg-label-info" :
+                                      item.EvaluatorStatus == FYP1.Models.Enums.ProposalStatus.Rejected ? "bg-label-danger" : "bg-label-warning")">
+                                        @item.EvaluatorStatus
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="dropdown">
+                                        <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                                            <i class="ri-more-2-line"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li>
+                                                <a asp-controller="Evaluator" asp-action="ProposalView" asp-route-id="@item.ProposalId" class="dropdown-item">
+                                                    <i class="ri-eye-line me-1"></i> View / Evaluate Proposal
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        // Auto close success alerts after 5 seconds
+        window.setTimeout(function () {
+            var alert = document.querySelector('.alert-success');
+            if (alert) {
+                var bsAlert = bootstrap.Alert.getInstance(alert) || new bootstrap.Alert(alert);
+                bsAlert.close();
+            }
+        }, 5000);
+    </script>
+}

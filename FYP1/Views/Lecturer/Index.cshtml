@@ -1,0 +1,306 @@
+@model FYP1.ViewModels.LecturerDashboardViewModel
+@using FYP1.Models.Enums
+@using System.Linq 
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/apex-charts/apex-charts.css" />
+    <style>
+        .card-container {
+            display: flex;
+            gap: 2rem;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .card-custom {
+            flex: 1;
+            min-width: 45%;
+            height: 450px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header-custom {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #ddd;
+            font-weight: bold;
+        }
+
+        .card-body-custom {
+            flex-grow: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .table-responsive {
+            margin-top: 2rem;
+        }
+
+        /* Style for table rows and buttons */
+        .table th, .table td {
+            padding: 10px 15px;
+            text-align: left;
+        }
+
+        .badge-custom {
+            font-size: 14px;
+            padding: 0.5rem 1rem;
+        }
+    </style>
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/apex-charts/apexcharts.js"></script>
+    <script src="~/js/dashboards-lecturer.js"></script>
+
+    <script>
+        // Single DOMContentLoaded block to initialize all charts
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log("DOM content loaded, initializing charts...");
+
+            // Data for Proposal Status Chart
+            const proposalData = [
+            @foreach (var statusCount in Model.ProposalStatusCounts)
+            {
+                @: @statusCount.Count @(statusCount != Model.ProposalStatusCounts.Last() ? "," : "")
+            }
+            ];
+
+            const proposalLabels = [
+            @foreach (var statusCount in Model.ProposalStatusCounts)
+            {
+                @: "@statusCount.StatusName" @(statusCount != Model.ProposalStatusCounts.Last() ? "," : "")
+            }
+            ];
+
+            initProposalStatusChart(proposalData, proposalLabels); // Call function for proposal chart
+
+            // Data for Agreement Approval Status Chart
+            const agreementData = [
+            @foreach (var statusCount in Model.AgreementStatusCounts)
+            {
+                @: @statusCount.Count @(statusCount != Model.AgreementStatusCounts.Last() ? "," : "")
+            }
+            ];
+
+            const agreementLabels = [
+            @foreach (var statusCount in Model.AgreementStatusCounts)
+            {
+                @: "@statusCount.StatusName" @(statusCount != Model.AgreementStatusCounts.Last() ? "," : "")
+            }
+            ];
+
+            initAgreementApprovalStatusChart(agreementData, agreementLabels); // Call function for agreement chart
+
+            // NEW: Data for Supervisor Selection Status Chart
+            const supervisorSelectionData = [
+            @foreach (var statusCount in Model.SupervisorSelectionStatusCounts)
+            {
+                @: @statusCount.Count @(statusCount != Model.SupervisorSelectionStatusCounts.Last() ? "," : "")
+            }
+            ];
+
+            const supervisorSelectionLabels = [
+            @foreach (var statusCount in Model.SupervisorSelectionStatusCounts)
+            {
+                @: "@statusCount.StatusName" @(statusCount != Model.SupervisorSelectionStatusCounts.Last() ? "," : "")
+            }
+            ];
+
+            // Only call if data is available, otherwise the chart might not render correctly
+            if (supervisorSelectionData.length > 0) {
+                initSupervisorSelectionStatusChart(supervisorSelectionData, supervisorSelectionLabels);
+            } else {
+                console.log("No data for Supervisor Selection Status Chart, skipping initialization.");
+            }
+
+            // Add click event listener to make table rows clickable (if you want this behavior)
+            document.querySelectorAll('.clickable-row').forEach(row => {
+                row.addEventListener('click', function () {
+                    window.location = this.getAttribute('data-href');
+                });
+            });
+        });
+    </script>
+}
+
+<div class="card-container">
+    <div class="card card-custom">
+        <div class="card-header card-header-custom">
+            <h5 class="card-title m-0 me-2">Proposal Status Overview</h5>
+        </div>
+        <div class="card-body card-body-custom">
+            @if (!Model.ProposalStatusCounts.Any())
+            {
+                <p class="text-center text-muted" style="padding-top: 40px;">No proposal data available for chart.</p>
+            }
+            else
+            {
+                <div id="proposalStatusChart"></div>
+            }
+        </div>
+
+    </div>
+
+    <div class="card card-custom">
+        <div class="card-header card-header-custom">
+            <h5 class="card-title m-0 me-2">Pending Proposal Approvals</h5>
+        </div>
+        <div class="card-body card-body-custom">
+            <div class="table-responsive">
+                @if (!Model.PendingProposals.Any())
+                {
+                    <p class="text-center text-muted py-3">No pending proposals.</p>
+                }
+                else
+                {
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Proposal Title</th>
+                                <th>Submitted On</th>
+                                <th>Approval Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var proposal in Model.PendingProposals)
+                            {
+                                <tr>
+                                    <td>@proposal.Student?.StudentName</td>
+                                    <td>@proposal.ProposalTitle</td>
+                                    <td>@proposal.ProposalDateTime?.ToString("dd/MM/yyyy hh:mm tt")</td>
+                                    <td>
+                                        <span class="badge rounded-pill bg-label-warning">@proposal.SupervisorApprovalStatus.ToString()</span>
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("ProposalView", "Supervisor", new { id = proposal.ProposalId })" class="btn btn-primary btn-sm">View Details</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-container mt-4"> 
+    <div class="card card-custom">
+        <div class="card-header card-header-custom">
+            <h5 class="card-title m-0 me-2">Pending Supervisor Selection Requests</h5>
+        </div>
+        <div class="card-body card-body-custom">
+            <div class="table-responsive">
+                @if (!Model.PendingSupervisorSelectionRequests.Any())
+                {
+                    <p class="text-center text-muted py-3">No pending supervisor selection requests.</p>
+                }
+                else
+                {
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Requested On</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var request in Model.PendingSupervisorSelectionRequests)
+                            {
+                                <tr>
+                                    <td>@request.Student?.StudentName</td>
+                                    <td>@request.SelectionDateTime.ToString("dd/MM/yyyy hh:mm tt")</td>
+                                    <td>
+                                        <span class="badge rounded-pill bg-label-warning">@request.SelectionApproveStatus.ToString()</span>
+                                    </td>
+                                    <td>
+                                        @* You'll need an action to handle approving/rejecting these requests *@
+                                        <a href="@Url.Action("SuperviseeSelection", "Supervisor")" class="btn btn-info btn-sm">Review</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-custom">
+        <div class="card-header card-header-custom">
+            <h5 class="card-title m-0 me-2">Supervisor Selection Status Overview</h5>
+        </div>
+        <div class="card-body card-body-custom">
+            <div id="supervisorSelectionStatusChart"></div>
+            @if (!Model.SupervisorSelectionStatusCounts.Any())
+            {
+                <p class="text-center text-muted">No supervisor selection data available for chart.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header card-header-custom">
+        <h5 class="card-title m-0 me-2">Supervisor Agreements (Finalized)</h5> 
+    </div>
+    <div class="card-body card-body-custom">
+        <div class="table-responsive">
+            @if (!Model.SupervisorAgreements.Any())
+            {
+                <p class="text-center text-muted py-3">No finalized supervisor agreements found.</p>
+            }
+            else
+            {
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Committee Approval Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var agreement in Model.SupervisorAgreements)
+                        {
+                            <tr>
+                                <td>@agreement.Student?.StudentName</td>
+                                <td>@agreement.AgtApproveStatus.ToString()</td>
+                                <td>
+                                    <a href="@Url.Action("AgreementDetails", "Supervisor", new { id = agreement.AgtId })" class="btn btn-info btn-sm">View Agreement</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card card-custom mt-4">
+    <div class="card-header card-header-custom">
+        <h5 class="card-title m-0 me-2">Agreement Approval Status</h5>
+    </div>
+    <div class="card-body card-body-custom">
+        @if (!Model.AgreementStatusCounts.Any())
+        {
+            <p class="text-center text-muted" style="padding-top: 40px;">No agreement data available for chart.</p>
+        }
+        else
+        {
+            <div id="agreementApprovalStatusChart"></div>
+        }
+    </div>
+</div>
